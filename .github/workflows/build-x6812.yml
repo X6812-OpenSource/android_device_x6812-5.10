@@ -64,6 +64,11 @@ jobs:
             missing=0
             for fragment in "${fragments[@]}"; do
               while IFS= read -r line; do
+                if [[ "$line" == '# CONFIG_'*' is not set' ]]; then
+                  symbol=${line:2}
+                  symbol=${symbol% is not set}
+                  grep -q "^${symbol}=" "$out/.config" || continue
+                fi
                 if ! grep -Fxq "$line" "$out/.config"; then
                   printf 'Kconfig did not retain %s\n' "$line" >&2
                   missing=1
