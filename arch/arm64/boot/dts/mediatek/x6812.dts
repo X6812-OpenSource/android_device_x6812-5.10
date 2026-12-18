@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: GPL-2.0+
+#include "mt6768.dts"
+
+/ {
+	model = "Infinix HOT 11S X6812";
+};
+
+&mmc0 {
+	status = "okay";
+	bus-width = <8>;
+	max-frequency = <52000000>;
+	vmmc-supply = <&mt_pmic_vemc_ldo_reg>;
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 100 IRQ_TYPE_LEVEL_LOW>;
+
+	/delete-property/ mmc-ddr-1_8v;
+	/delete-property/ mmc-hs200-1_8v;
+	/delete-property/ mmc-hs400-1_8v;
+	/delete-property/ hs400-ds-delay;
+	/delete-property/ supports-cqe;
+};
