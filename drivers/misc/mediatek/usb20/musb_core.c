@@ -3858,7 +3858,6 @@ static void mt_usb_disable(struct musb *musb)
 		disable_irq_nosync(musb->nIrq);
 		mt_usb_irq_disabled = true;
 	}
-	musb_writel(musb->mregs, USB_L1INTM, 0);
 	usb_enable_clock(false);
 	/* clock will unprepare when leave here */
 
