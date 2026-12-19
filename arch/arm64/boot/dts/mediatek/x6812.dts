@@ -3,6 +3,16 @@
 
 / {
 	model = "Infinix HOT 11S X6812";
+
+	flashlights_aw36515: flashlights_aw36515 {};
+	flashlights_ocp81375: flashlights_ocp81375 {};
+	otg_iddig: otg_iddig {};
+	tran_battery: tran_battery {};
+};
+
+&mt6358regulator {
+	mt_pmic_vsim1_ldo_reg: ldo_vsim1 {};
+	mt_pmic_vsim2_ldo_reg: ldo_vsim2 {};
 };
 
 &mmc0 {
