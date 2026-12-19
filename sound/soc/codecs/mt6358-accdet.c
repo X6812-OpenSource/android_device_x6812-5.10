@@ -192,7 +192,7 @@ static int call_sar_notifiers(unsigned long val, void *v)
 	return raw_notifier_call_chain(&sar_notify_list, val, v);
 }
 
-static int register_sar_notifier(struct notifier_block *nb)
+int register_sar_notifier(struct notifier_block *nb)
 {
 	int err;
 	pr_info("register_sar_notifier\n");
@@ -206,7 +206,7 @@ out:
 }
 EXPORT_SYMBOL(register_sar_notifier);
 
-static int unregister_sar_notifier(struct notifier_block *nb)
+int unregister_sar_notifier(struct notifier_block *nb)
 {
 	int err;
 	pr_info("unregister_sar_notifier\n");
