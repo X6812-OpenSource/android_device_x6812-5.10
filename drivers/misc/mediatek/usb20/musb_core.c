@@ -3013,11 +3013,8 @@ static bool (*spm_resource_req_fptr)(unsigned int user, unsigned int req_mask);
 
 static void spm_resource_req_usb(unsigned int user, unsigned int req_mask)
 {
-	if (spm_resource_req_fptr) {
+	if (spm_resource_req_fptr)
 		spm_resource_req_fptr(user, req_mask);
-		DBG(0, "spm_resource_req() function is ready!!!\n");
-	} else
-		DBG(0, "spm_resource_req() function not ready!!!\n");
 }
 
 void register_spm_resource_req_func(bool (*spm_resource_req_func)(unsigned int user,
