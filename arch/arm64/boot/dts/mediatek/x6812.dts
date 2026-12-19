@@ -29,3 +29,7 @@
 	/delete-property/ hs400-ds-delay;
 	/delete-property/ supports-cqe;
 };
+&usb {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 97 IRQ_TYPE_LEVEL_LOW>;
+};
