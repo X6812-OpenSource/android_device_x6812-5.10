@@ -8,7 +8,7 @@ on:
       profile:
         description: Kernel build profile
         type: choice
-        options: [android, usb]
+        options: [android, usb, dtb]
         default: android
 
 permissions:
@@ -77,13 +77,17 @@ jobs:
             done
             if (( missing )); then exit 1; fi
 
-            make "${args[@]}" -j"$(nproc)" Image.gz
             make "${args[@]}" DTC_FLAGS=-@ mediatek/x6812.dtb
-            gzip -t "$out/arch/arm64/boot/Image.gz"
-            llvm-readelf -h "$out/vmlinux" | grep -E 'Machine:.*AArch64'
-            cp "$out/arch/arm64/boot/Image.gz" "$artifacts/"
             cp "$out/arch/arm64/boot/dts/mediatek/x6812.dtb" "$artifacts/"
-            (cd "$artifacts" && sha256sum Image.gz x6812.dtb x6812.config > SHA256SUMS)
+            if [[ "$PROFILE" == dtb ]]; then
+              (cd "$artifacts" && sha256sum x6812.dtb x6812.config > SHA256SUMS)
+            else
+              make "${args[@]}" -j"$(nproc)" Image.gz
+              gzip -t "$out/arch/arm64/boot/Image.gz"
+              llvm-readelf -h "$out/vmlinux" | grep -E 'Machine:.*AArch64'
+              cp "$out/arch/arm64/boot/Image.gz" "$artifacts/"
+              (cd "$artifacts" && sha256sum Image.gz x6812.dtb x6812.config > SHA256SUMS)
+            fi
           ) 2>&1 | tee "$artifacts/build.log"
 
       - name: Upload build results
