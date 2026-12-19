@@ -3799,6 +3799,7 @@ static int usb_sram_init(void)
 
 static int real_enable = 0, real_disable;
 static int virt_enable = 0, virt_disable;
+static bool mt_usb_irq_disabled;
 static void mt_usb_enable(struct musb *musb)
 {
 	unsigned long flags;
@@ -3836,6 +3837,10 @@ static void mt_usb_enable(struct musb *musb)
 		virt_enable, virt_disable,
 		real_enable, real_disable);
 	musb_writel(mtk_musb->mregs, USB_L1INTM, flags);
+	if (mt_usb_irq_disabled && musb->nIrq >= 0) {
+		mt_usb_irq_disabled = false;
+		enable_irq(musb->nIrq);
+	}
 }
 
 static void mt_usb_disable(struct musb *musb)
@@ -3849,6 +3854,10 @@ static void mt_usb_disable(struct musb *musb)
 	if (musb->power == false)
 		return;
 
+	if (!mt_usb_irq_disabled && musb->nIrq >= 0) {
+		disable_irq_nosync(musb->nIrq);
+		mt_usb_irq_disabled = true;
+	}
 	usb_enable_clock(false);
 	/* clock will unprepare when leave here */
 
@@ -4235,10 +4244,8 @@ static irqreturn_t mt_usb_interrupt(int irq, void *dev_id)
 	u32 usb_l1_ints;
 	unsigned long flags;
 
-	if (!mtk_usb_power) {
-		msleep(1);
+	if (!mtk_usb_power)
 		return IRQ_HANDLED;
-	}
 
 	spin_lock_irqsave(&musb->lock, flags);
 	usb_l1_ints = musb_readl(musb->mregs, USB_L1INTS) &
