@@ -50,8 +50,8 @@
 #include "queue.h"
 #include "rpmb-mtk.h"
 
-static struct mmc_host *mtk_mmc_host[] = {NULL};
 #endif
+static struct mmc_host *mtk_mmc_host[] = {NULL};
 
 /* #define __RPMB_MTK_DEBUG_MSG */
 /* #define __RPMB_MTK_DEBUG_HMAC_VERIFY */
@@ -2329,6 +2329,11 @@ static int rpmb_gp_listenDci(void *arg)
 	enum mc_result mc_ret;
 	u32 cmdId;
 	struct mmc_host *mmc = mtk_mmc_host[0];
+
+	if (!mmc) {
+		MSG(ERR, "%s: mtk_mmc_host[0] is NULL\n", __func__);
+		return -ENODEV;
+	}
 
 	MSG(INFO, "%s: DCI listener.\n", __func__);
 
