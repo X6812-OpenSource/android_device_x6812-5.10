@@ -152,7 +152,7 @@ s32 cmdq_sec_execute_session(struct cmdq_sec_tee_context *tee,
 	u64 ts = sched_clock();
 
 	memset(&operation, 0, sizeof(struct TEEC_Operation));
-#if defined(CONFIG_TRUSTONIC_TEE_SUPPORT)
+#if defined(CONFIG_TRUSTONIC_TEE_SUPPORT) && !IS_ENABLED(CONFIG_MTK_TEE_GP_COORDINATOR)
 	operation.param_types = TEEC_PARAM_TYPES(TEEC_MEMREF_PARTIAL_INOUT,
 		mem_ex1 ? TEEC_MEMREF_PARTIAL_INOUT : TEEC_NONE,
 		mem_ex2 ? TEEC_MEMREF_PARTIAL_INOUT : TEEC_NONE,
