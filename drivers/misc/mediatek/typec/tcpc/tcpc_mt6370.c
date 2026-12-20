@@ -1025,6 +1025,8 @@ static int mt6370_transmit(struct tcpc_device *tcpc, enum tcpm_transmit_type typ
 			    TCPC_V10_REG_TRANSMIT_SET(tcpc->pd_retry_count, type));
 
 	t2 = local_clock();
+	(void)t1;
+	(void)t2;
 
 #if PD_DYNAMIC_SENDER_RESPONSE
 	tcpc->t[0] = local_clock();
