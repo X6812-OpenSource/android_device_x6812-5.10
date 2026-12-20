@@ -2706,7 +2706,7 @@ done:
 	return ret;
 }
 
-static int msdc_detect_bad_sd(struct msdc_host *host, u32 condition)
+static int __maybe_unused msdc_detect_bad_sd(struct msdc_host *host, u32 condition)
 {
 	unsigned long time_current = jiffies;
 	int ret = 0;
