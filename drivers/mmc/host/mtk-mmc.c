@@ -477,6 +477,9 @@ static void msdc_prepare_data(struct msdc_host *host, struct mmc_request *mrq)
 		data->host_cookie |= MSDC_PREPARE_FLAG;
 		data->sg_count = dma_map_sg(host->dev, data->sg, data->sg_len,
 					    mmc_get_dma_dir(data));
+		if (!data->sg_count)
+			dev_err(host->dev, "dma_map_sg returned 0 (sg_len=%d)\n",
+				data->sg_len);
 	}
 }
 
@@ -575,8 +578,14 @@ static void msdc_ungate_clock(struct msdc_host *host)
 		return;
 	}
 #endif
-	while (!(readl(host->base + MSDC_CFG) & MSDC_CFG_CKSTB))
-		cpu_relax();
+	{
+		int retries = 100000;
+		while (!(readl(host->base + MSDC_CFG) & MSDC_CFG_CKSTB) && --retries > 0)
+			cpu_relax();
+		if (!retries)
+			dev_err(host->dev, "MSDC_CFG_CKSTB timeout! cfg=0x%08x\n",
+				readl(host->base + MSDC_CFG));
+	}
 }
 
 static void msdc_new_tx_rx_setting_v1(struct msdc_host *host,
@@ -737,8 +746,14 @@ static void msdc_set_mclk(struct msdc_host *host, unsigned char timing, u32 hz)
 			clk_prepare_enable(clk_get_parent(host->src_clk));
 	}
 
-	while (!(readl(host->base + MSDC_CFG) & MSDC_CFG_CKSTB))
-		cpu_relax();
+	{
+		int retries = 100000;
+		while (!(readl(host->base + MSDC_CFG) & MSDC_CFG_CKSTB) && --retries > 0)
+			cpu_relax();
+		if (!retries)
+			dev_err(host->dev, "MSDC_CFG_CKSTB timeout! cfg=0x%08x\n",
+				readl(host->base + MSDC_CFG));
+	}
 	if (host->mclk == 0 && (mmc->caps2 & MMC_CAP2_NO_MMC)
 		&& mmc->ios.signal_voltage == MMC_SIGNAL_VOLTAGE_180) {
 		dev_info(host->dev, "[%s]:enable clk free run 1ms+ for switch to 1.8v\n",
@@ -3584,9 +3599,11 @@ skip_hwcq:
 
 	cpu_latency_qos_add_request(&host->pm_qos_req, PM_QOS_DEFAULT_VALUE);
 	pm_runtime_set_active(host->dev);
-	pm_runtime_set_autosuspend_delay(host->dev, MTK_MMC_AUTOSUSPEND_DELAY);
-	pm_runtime_use_autosuspend(host->dev);
-	pm_runtime_enable(host->dev);
+	if (host->id != MSDC_EMMC) {
+		pm_runtime_set_autosuspend_delay(host->dev, MTK_MMC_AUTOSUSPEND_DELAY);
+		pm_runtime_use_autosuspend(host->dev);
+		pm_runtime_enable(host->dev);
+	}
 	ret = mmc_add_host(mmc);
 
 	if (ret)
