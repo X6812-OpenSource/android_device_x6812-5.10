@@ -86,6 +86,10 @@ static void of_device_make_bus_id(struct device *dev)
 		 */
 		reg = of_get_property(node, "reg", NULL);
 		if (reg && (addr = of_translate_address(node, reg)) != OF_BAD_ADDR) {
+			if (addr == 0x11230000 && of_device_is_compatible(node, "mediatek,mt6768-mmc")) {
+				dev_set_name(dev, "bootdevice");
+				return;
+			}
 			dev_set_name(dev, dev_name(dev) ? "%llx.%pOFn:%s" : "%llx.%pOFn",
 				     addr, node, dev_name(dev));
 			return;
