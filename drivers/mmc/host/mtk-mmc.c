@@ -2790,6 +2790,7 @@ static int msdc_execute_tuning(struct mmc_host *mmc, u32 opcode)
 		host->need_tune = TUNE_AUTOK_PASS;
 	}
 #else
+	{
 	u32 tune_reg = host->dev_comp->pad_tune_reg;
 
 	if (host->dev_comp->data_tune && host->dev_comp->async_fifo
@@ -2827,9 +2828,12 @@ tune_done:
 		host->saved_tune_para.emmc_top_cmd = readl(host->top_base +
 				EMMC_TOP_CMD);
 	}
+	}
 #endif
 
+#if IS_ENABLED(CONFIG_MMC_AUTOK)
 end:
+#endif
 	return ret;
 }
 
