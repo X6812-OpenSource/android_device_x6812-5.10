@@ -82,11 +82,14 @@ jobs:
             if [[ "$PROFILE" == dtb ]]; then
               (cd "$artifacts" && sha256sum x6812.dtb x6812.config > SHA256SUMS)
             else
-              make "${args[@]}" -j"$(nproc)" Image.gz
+              make "${args[@]}" -j"$(nproc)" Image.gz modules
               gzip -t "$out/arch/arm64/boot/Image.gz"
               llvm-readelf -h "$out/vmlinux" | grep -E 'Machine:.*AArch64'
               cp "$out/arch/arm64/boot/Image.gz" "$artifacts/"
-              (cd "$artifacts" && sha256sum Image.gz x6812.dtb x6812.config > SHA256SUMS)
+              rm -rf "$out/mod_stage"
+              make "${args[@]}" INSTALL_MOD_PATH="$out/mod_stage" INSTALL_MOD_STRIP=1 modules_install
+              tar -C "$out/mod_stage" -czf "$artifacts/modules.tar.gz" lib/modules
+              (cd "$artifacts" && sha256sum Image.gz x6812.dtb x6812.config modules.tar.gz > SHA256SUMS)
             fi
           ) 2>&1 | tee "$artifacts/build.log"
 
