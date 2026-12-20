@@ -47,6 +47,7 @@ jobs:
             ARCH=arm64 LLVM=1 LLVM_IAS=1
             CROSS_COMPILE=aarch64-linux-gnu-
             CROSS_COMPILE_COMPAT=arm-linux-gnueabi-
+            KCFLAGS=-Wno-unused-but-set-variable
             O="$out"
           )
           fragments=("$configs/x6812_usb.config")
