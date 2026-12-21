@@ -626,7 +626,8 @@ static void cmdq_thread_disable(struct cmdq *cmdq, struct cmdq_thread *thread)
 	cmdq_thread_reset(cmdq, thread);
 	writel(CMDQ_THR_DISABLED, thread->base + CMDQ_THR_ENABLE_TASK);
 #if IS_ENABLED(CONFIG_MTK_CMDQ_MBOX_EXT)
-	if (cmdq->sw_ddr_en && cmdq_util_controller->thread_ddr_module(thread->idx)) {
+	if (cmdq->sw_ddr_en && cmdq_util_controller &&
+		cmdq_util_controller->thread_ddr_module(thread->idx)) {
 		unsigned long flags;
 
 		spin_lock_irqsave(&cmdq->lock, flags);
@@ -887,7 +888,7 @@ static void cmdq_task_exec(struct cmdq_pkt *pkt, struct cmdq_thread *thread)
 			thread->idx);
 
 #if IS_ENABLED(CONFIG_MTK_CMDQ_MBOX_EXT)
-		if (cmdq->sw_ddr_en &&
+		if (cmdq->sw_ddr_en && cmdq_util_controller &&
 			cmdq_util_controller->thread_ddr_module(thread->idx)) {
 			unsigned long flags;
 
@@ -1241,7 +1242,7 @@ static irqreturn_t cmdq_irq_handler(int irq, void *dev)
 			__func__, irq, &cmdq->base_pa, cmdq->suspended,
 			atomic_read(&cmdq->usage));
 
-		return IRQ_HANDLED;
+		return IRQ_NONE;
 	}
 #if IS_ENABLED(CONFIG_MTK_IRQ_MONITOR_DEBUG)
 	end[end_cnt++] = sched_clock();
@@ -2308,12 +2309,14 @@ static int cmdq_probe(struct platform_device *pdev)
 		return -EINVAL;
 	}
 
+	dev_info(dev, "cmdq_probe: requesting irq %d\n", cmdq->irq);
 	err = devm_request_irq(dev, cmdq->irq, cmdq_irq_handler, IRQF_SHARED,
 			       "mtk_cmdq", cmdq);
 	if (err < 0) {
 		cmdq_err("failed to register ISR (%d)", err);
 		return err;
 	}
+	dev_info(dev, "cmdq_probe: irq %d requested\n", cmdq->irq);
 
 	INIT_LIST_HEAD(&cmdq->irq_removes);
 	spin_lock_init(&cmdq->irq_removes_lock);
@@ -2450,7 +2453,8 @@ static int cmdq_probe(struct platform_device *pdev)
 	cmdq_mmp_init();
 
 #if IS_ENABLED(CONFIG_MTK_CMDQ_MBOX_EXT)
-	cmdq_util_controller->track_ctrl(cmdq, cmdq->base_pa, false);
+	if (cmdq_util_controller && cmdq_util_controller->track_ctrl)
+		cmdq_util_controller->track_ctrl(cmdq, cmdq->base_pa, false);
 #endif
 	cmdq->prebuilt_clt = cmdq_mbox_create(&pdev->dev, 0);
 
