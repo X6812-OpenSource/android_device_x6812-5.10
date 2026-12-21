@@ -37,3 +37,6 @@
 	interrupt-parent = <&sysirq>;
 	interrupts = <GIC_SPI 97 IRQ_TYPE_LEVEL_LOW>;
 };
+&utos {
+	microtrust,real-drv = <1>;
+};
