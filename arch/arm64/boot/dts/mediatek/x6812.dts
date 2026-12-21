@@ -40,3 +40,12 @@
 &utos {
 	microtrust,real-drv = <1>;
 };
+&reserved_memory {
+	soter-shared-mem {
+		compatible = "microtrust,shared_mem";
+		no-map;
+		size = <0 0x200000>;
+		alignment = <0 0x200000>;
+		alloc-ranges = <0 0x40000000 0 0x50000000>;
+	};
+};

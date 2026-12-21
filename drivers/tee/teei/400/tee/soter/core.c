@@ -31,6 +31,7 @@
 
 
 #define SOTER_SHM_NUM_PRIV_PAGES	1
+#define TEEI_DTS_RESERVED_MEM
 
 static struct reserved_mem *reserved_mem;
 static atomic_t is_shm_pool_available = ATOMIC_INIT(0);
@@ -203,21 +204,21 @@ soter_config_shm_memremap(void **memremaped_shm)
 	reserved_mem = kmalloc(sizeof(struct reserved_mem), GFP_KERNEL);
 	if (reserved_mem == NULL) {
 		IMSG_ERROR("Failed to malloc reserved_mem struct\n");
-		return NULL;
+		return ERR_PTR(-ENOMEM);
 	}
 
 	size = teei_get_reserved_mem_size();
 	if (size == 0) {
 		IMSG_ERROR("Failed to get the reserved memory size.\n");
 		kfree(reserved_mem);
-		return NULL;
+		return ERR_PTR(-EINVAL);
 	}
 
 	paddr = teei_get_reserved_mem_paddr();
 	if (paddr == 0) {
 		IMSG_ERROR("Failed to reserved shared memory\n");
 		kfree(reserved_mem);
-		return NULL;
+		return ERR_PTR(-EINVAL);
 	}
 
 	reserved_mem->base = paddr;
@@ -335,3 +336,11 @@ void soter_driver_exit(void)
 	soter_priv = NULL;
 }
 EXPORT_SYMBOL_GPL(soter_driver_exit);
+
+static int __init shared_mem_pool_setup(struct reserved_mem *rmem)
+{
+	reserved_mem = rmem;
+	return 0;
+}
+RESERVEDMEM_OF_DECLARE(soter_shared_mem, "microtrust,shared_mem",
+		       shared_mem_pool_setup);
