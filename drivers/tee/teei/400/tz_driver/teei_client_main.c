@@ -21,6 +21,17 @@
 #include <linux/platform_device.h>
 #include <linux/of_platform.h>
 #include <linux/sched.h>
+#include <linux/sched/debug.h>
+#include <linux/workqueue.h>
+
+static void teei_diag_fn(struct work_struct *work)
+{
+	pr_info("TEEI_DIAG: dumping blocked tasks at 20s\n");
+	if (teei_switch_task)
+		sched_show_task(teei_switch_task);
+	show_state_filter(TASK_UNINTERRUPTIBLE);
+}
+static DECLARE_DELAYED_WORK(teei_diag_work, teei_diag_fn);
 
 #define TEEI_SWITCH_BIG_CORE
 
@@ -1296,6 +1307,7 @@ static int teei_client_init(void)
 		IMSG_ERROR("failed to init tz_driver sysfs %d!\n", ret_code);
 		goto uninit_teei_fp;
 	}
+	schedule_delayed_work(&teei_diag_work, msecs_to_jiffies(20000));
 	goto return_fn;
 
 uninit_teei_fp:
