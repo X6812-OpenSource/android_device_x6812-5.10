@@ -1241,7 +1241,7 @@ static irqreturn_t cmdq_irq_handler(int irq, void *dev)
 		cmdq_err("%s irq:%d cmdq:%pa suspend:%d usage:%d",
 			__func__, irq, &cmdq->base_pa, cmdq->suspended,
 			atomic_read(&cmdq->usage));
-
+		disable_irq_nosync(irq);
 		return IRQ_NONE;
 	}
 #if IS_ENABLED(CONFIG_MTK_IRQ_MONITOR_DEBUG)
