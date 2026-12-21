@@ -68,11 +68,13 @@ mediatek-drm-y += mtk_dp_intf.o \
 #for 6382 bridge
 mediatek-drm-y += mtk_disp_bdg.o
 
+ifeq ($(CONFIG_DRM_MEDIATEK),y)
 ifeq (yy, $(CONFIG_MTK_TEE_GP_SUPPORT)$(CONFIG_TRUSTONIC_TEE_SUPPORT))
 obj-y += ca/
 ccflags-y += -DDPTX_HDCP_ENABLE
 obj-y += mtk_dp_hdcp1x.o \
 	mtk_dp_hdcp2.o
+endif
 endif
 
 mediatek-drm-$(CONFIG_DRM_FBDEV_EMULATION) += mtk_drm_fbdev.o

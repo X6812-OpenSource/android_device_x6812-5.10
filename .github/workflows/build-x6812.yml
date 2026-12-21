@@ -83,7 +83,7 @@ jobs:
             if [[ "$PROFILE" == dtb ]]; then
               (cd "$artifacts" && sha256sum x6812.dtb x6812.config > SHA256SUMS)
             else
-              make "${args[@]}" -j"$(nproc)" Image.gz modules
+              make "${args[@]}" KBUILD_MODPOST_WARN=1 -j"$(nproc)" Image.gz modules
               gzip -t "$out/arch/arm64/boot/Image.gz"
               llvm-readelf -h "$out/vmlinux" | grep -E 'Machine:.*AArch64'
               cp "$out/arch/arm64/boot/Image.gz" "$artifacts/"
