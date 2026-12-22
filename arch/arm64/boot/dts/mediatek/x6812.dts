@@ -49,3 +49,26 @@
 		alloc-ranges = <0 0x40000000 0 0x50000000>;
 	};
 };
+&dsi0 {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+	panel1@0 {
+		compatible = "sc,nt36672c,dphy,vdo,120hz";
+		reg = <0>;
+		reset-gpios = <&pio 45 0>;
+		pinctrl-names = "default";
+		port {
+			panel_in1: endpoint {
+				remote-endpoint = <&dsi_out>;
+			};
+		};
+	};
+	ports {
+		port {
+			dsi_out: endpoint {
+				remote-endpoint = <&panel_in1>;
+			};
+		};
+	};
+};

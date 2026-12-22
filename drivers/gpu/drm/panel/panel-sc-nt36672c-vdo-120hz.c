@@ -436,22 +436,22 @@ static int lcm_enable(struct drm_panel *panel)
 	return 0;
 }
 
-#define VAC (2400)
+#define VAC (2460)
 #define HAC (1080)
-static u32 fake_heigh = 2400;
+static u32 fake_heigh = 2460;
 static u32 fake_width = 1080;
 static bool need_fake_resolution;
 
 static struct drm_display_mode default_mode = {
-	.clock = 382678,
+	.clock = 194765,
 	.hdisplay = HAC,
-	.hsync_start = HAC + 165,//HFP
-	.hsync_end = HAC + 165 + 22,//HSA
-	.htotal = HAC + 165 + 22 + 22,//HBP1289
-	.vdisplay = 2400,
-	.vsync_start = VAC + 2546,//VFP
-	.vsync_end = VAC + 2546 + 10,//VSA
-	.vtotal = VAC + 2546 + 10 + 10,//VBP4948
+	.hsync_start = HAC + 80,//HFP
+	.hsync_end = HAC + 80 + 80,//HSA
+	.htotal = HAC + 80 + 80 + 40,//HBP
+	.vdisplay = VAC,
+	.vsync_start = VAC + 54,//VFP
+	.vsync_end = VAC + 54 + 4,//VSA
+	.vtotal = VAC + 54 + 4 + 18,//VBP
 };
 
 static struct drm_display_mode performance_mode = {
@@ -483,13 +483,12 @@ static struct mtk_panel_params ext_params = {
 	.pll_clk = 588,
 	.vfp_low_power = 4205,//45hz
 	.cust_esd_check = 0,
-	.esd_check_enable = 1,
+	.esd_check_enable = 0,
 	.lcm_esd_check_table[0] = {
 		.cmd = 0x0A, .count = 1, .para_list[0] = 0x9C,
 	},
-	.output_mode = MTK_PANEL_DSC_SINGLE_PORT,
 	.dsc_params = {
-		.enable = 1,
+		.enable = 0,
 		.ver = 17,
 		.slice_mode = 1,
 		.rgb_swap = 0,
@@ -614,13 +613,12 @@ static struct mtk_panel_params ext_params_120hz = {
 	.pll_clk = 588,
 	.vfp_low_power = 2546,//idle 60hz
 	.cust_esd_check = 0,
-	.esd_check_enable = 1,
+	.esd_check_enable = 0,
 	.lcm_esd_check_table[0] = {
 		.cmd = 0x0A, .count = 1, .para_list[0] = 0x9C,
 	},
-	.output_mode = MTK_PANEL_DSC_SINGLE_PORT,
 	.dsc_params = {
-		.enable = 1,
+		.enable = 0,
 		.ver = 17,
 		.slice_mode = 1,
 		.rgb_swap = 0,
