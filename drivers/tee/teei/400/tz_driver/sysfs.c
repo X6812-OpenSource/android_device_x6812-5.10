@@ -282,6 +282,11 @@ static int load_ut_drv(struct TEEC_UUID *uuid, unsigned int flags)
 					{ 0x96, 0xc7, 0xc7, 0xa2,
 						0x1a, 0xcb, 0x49, 0x32 } };
 
+	if (is_uuid_equal(uuid, &spi_uuid)) {
+		IMSG_WARN("skipping spi_drv TA temporarily for bringup\n");
+		return 0;
+	}
+
 	if (!is_teei_ready()) {
 		IMSG_WARN("TEE is not ready\n");
 		return -EBUSY;
