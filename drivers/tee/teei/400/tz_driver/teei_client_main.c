@@ -26,6 +26,8 @@
 
 static void teei_diag_fn(struct work_struct *work)
 {
+	extern struct task_struct *teei_switch_task;
+
 	pr_info("TEEI_DIAG: dumping blocked tasks at 20s\n");
 	if (teei_switch_task)
 		sched_show_task(teei_switch_task);
