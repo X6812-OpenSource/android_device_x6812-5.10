@@ -758,6 +758,8 @@ static int mtk_usb_extcon_probe(struct platform_device *pdev)
 	g_extcon = extcon;
 /*TN End modified by zelin.pan/860620 20240104 CR/EKFOGO4G-1562*/
 	platform_set_drvdata(pdev, extcon);
+	if (IS_ERR_OR_NULL(extcon->usb_psy))
+		mtk_usb_extcon_set_role(extcon, USB_ROLE_DEVICE);
 
 	return 0;
 }
