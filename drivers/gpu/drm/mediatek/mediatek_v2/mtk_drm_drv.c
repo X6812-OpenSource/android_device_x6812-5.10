@@ -5275,7 +5275,9 @@ static int mtk_drm_kms_init(struct drm_device *drm)
 	drm->mode_config.funcs = &mtk_drm_mode_config_funcs;
 	drm->mode_config.allow_fb_modifiers = true;
 
+	pr_emerg("DRM_CHK: comp_bind_all+\n"); msleep(80);
 	ret = component_bind_all(drm->dev, drm);
+	pr_emerg("DRM_CHK: comp_bind_all- ret=%d\n", ret); msleep(80);
 	if (ret)
 		goto err_config_cleanup;
 
@@ -5284,6 +5286,7 @@ static int mtk_drm_kms_init(struct drm_device *drm)
 	 * and each statically assigned to a crtc:
 	 * OVL0 -> COLOR0 -> AAL -> OD -> RDMA0 -> UFOE -> DSI0 ...
 	 */
+	pr_emerg("DRM_CHK: crtc_main+\n"); msleep(80);
 	ret = mtk_drm_crtc_create(drm, private->data->main_path_data);
 	if (ret < 0)
 		goto err_component_unbind;
@@ -5361,6 +5364,7 @@ static int mtk_drm_kms_init(struct drm_device *drm)
 		goto err_unset_dma_parms;
 
 	drm_kms_helper_poll_init(drm);
+	pr_emerg("DRM_CHK: mode_cfg_reset+\n"); msleep(80);
 	drm_mode_config_reset(drm);
 
 	INIT_WORK(&private->unreference.work, mtk_unreference_work);
@@ -5392,6 +5396,7 @@ static int mtk_drm_kms_init(struct drm_device *drm)
 	DDPINFO("%s-\n", __func__);
 	mtk_drm_init_dummy_table(private);
 
+	pr_emerg("DRM_CHK: first_enable+\n"); msleep(80);
 	mtk_drm_first_enable(drm);
 
 	/*
@@ -5399,6 +5404,7 @@ static int mtk_drm_kms_init(struct drm_device *drm)
 	 * MTCMOS on. Then, this keeping will be released after
 	 * display keep MTCMOS by itself.
 	 */
+	pr_emerg("DRM_CHK: smi_pwr_off+\n"); msleep(80);
 	mtk_smi_init_power_off();
 	if (is_bdg_supported())
 		bdg_first_init();
@@ -5789,6 +5795,7 @@ static int mtk_drm_bind(struct device *dev)
 	struct drm_device *drm;
 	int ret;
 
+	pr_emerg("DRM_CHK: bind+\n"); msleep(80);
 	DDPINFO("%s+\n", __func__);
 	drm = drm_dev_alloc(&mtk_drm_driver, dev);
 	if (IS_ERR(drm))
@@ -5801,6 +5808,7 @@ static int mtk_drm_bind(struct device *dev)
 	if (ret < 0)
 		goto err_free;
 
+	pr_emerg("DRM_CHK: drm_dev_register+\n"); msleep(80);
 	ret = drm_dev_register(drm, 0);
 	if (ret < 0)
 		goto err_deinit;
@@ -6487,6 +6495,7 @@ static int mtk_drm_probe(struct platform_device *pdev)
 	struct device_node *aod_scp_node = NULL;
 	const __be32 *ranges = NULL;
 
+	pr_emerg("DRM_CHK: probe+\n"); msleep(80);
 	disp_dbg_probe();
 	PanelMaster_probe();
 	DDPINFO("%s+\n", __func__);
@@ -6969,6 +6978,8 @@ static int __init mtk_drm_init(void)
 
 	DDPINFO("%s+\n", __func__);
 	for (i = 0; i < ARRAY_SIZE(mtk_drm_drivers); i++) {
+		pr_emerg("DRM_CHK: reg %s\n", mtk_drm_drivers[i]->driver.name);
+		msleep(80);
 		DDPINFO("%s register %s driver\n",
 			__func__, mtk_drm_drivers[i]->driver.name);
 		ret = platform_driver_register(mtk_drm_drivers[i]);
