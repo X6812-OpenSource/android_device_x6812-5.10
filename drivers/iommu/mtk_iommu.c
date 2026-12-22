@@ -1298,18 +1298,31 @@ static irqreturn_t mtk_iommu_isr(int irq, void *dev_id)
 	if (MTK_IOMMU_HAS_FLAG(data->plat_data, IOMMU_SEC_BK_EN))
 		if (mtk_iommu_isr_sec(irq, data) == IRQ_HANDLED)
 			return IRQ_HANDLED;
-
-	/* switch to secure debug */
-	ret = ao_secure_dbg_switch_by_atf(type, id, 1);
-	if (ret)
-		pr_notice("%s, iommu:(%d,%d) failed to enable secure debug:%d\n",
-			  __func__, type, id, ret);
 #endif
 
 	table_base = readl_relaxed(base + REG_MMU_PT_BASE_ADDR);
 	/* Read error info from registers */
 	int_state0 = readl_relaxed(base + REG_MMU_FAULT_ST0);
 	int_state1 = readl_relaxed(base + REG_MMU_FAULT_ST1);
+
+	if (!int_state0 && !int_state1) {
+		regval = readl_relaxed(base + REG_MMU_INT_CONTROL0);
+		regval |= F_INT_CLR_BIT;
+		writel_relaxed(regval, base + REG_MMU_INT_CONTROL0);
+		pr_warn_once("%s, iommu:(%d,%d) spurious irq %d (no bank0 fault), disabling\n",
+			     __func__, data->plat_data->iommu_type,
+			     data->plat_data->iommu_id, irq);
+		disable_irq_nosync(irq);
+		return IRQ_NONE;
+	}
+
+#if IS_ENABLED(CONFIG_MTK_IOMMU_MISC_SECURE)
+	/* switch to secure debug */
+	ret = ao_secure_dbg_switch_by_atf(type, id, 1);
+	if (ret)
+		pr_notice("%s, iommu:(%d,%d) failed to enable secure debug:%d\n",
+			  __func__, type, id, ret);
+#endif
 
 	if (int_state1 & F_INT_TRANSLATION_FAULT) {
 		if (int_state1 & F_INT_MMU_TF_ERR(0)) {
