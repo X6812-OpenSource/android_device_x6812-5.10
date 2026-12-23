@@ -260,21 +260,23 @@ static irqreturn_t mtk_wdma_irq_handler(int irq, void *dev_id)
 
 		DDPIRQ("[IRQ] %s: frame complete!\n",
 			mtk_dump_comp_str(wdma));
-		drm_priv = mtk_crtc->base.dev->dev_private;
-		cwb_info = mtk_crtc->cwb_info;
-		if (cwb_info && cwb_info->enable &&
-			cwb_info->comp->id == wdma->id &&
-			drm_priv && !drm_priv->cwb_is_preempted) {
-			buf_idx = cwb_info->buf_idx;
-			cwb_info->buffer[buf_idx].timestamp = 100;
-			atomic_set(&mtk_crtc->cwb_task_active, 1);
-			wake_up_interruptible(&mtk_crtc->cwb_wq);
-		}
-		if (mtk_crtc->dc_main_path_commit_task) {
-			atomic_set(
-				&mtk_crtc->dc_main_path_commit_event, 1);
-			wake_up_interruptible(
-				&mtk_crtc->dc_main_path_commit_wq);
+		if (mtk_crtc && mtk_crtc->base.dev) {
+			drm_priv = mtk_crtc->base.dev->dev_private;
+			cwb_info = mtk_crtc->cwb_info;
+			if (cwb_info && cwb_info->enable &&
+				cwb_info->comp->id == wdma->id &&
+				drm_priv && !drm_priv->cwb_is_preempted) {
+				buf_idx = cwb_info->buf_idx;
+				cwb_info->buffer[buf_idx].timestamp = 100;
+				atomic_set(&mtk_crtc->cwb_task_active, 1);
+				wake_up_interruptible(&mtk_crtc->cwb_wq);
+			}
+			if (mtk_crtc->dc_main_path_commit_task) {
+				atomic_set(
+					&mtk_crtc->dc_main_path_commit_event, 1);
+				wake_up_interruptible(
+					&mtk_crtc->dc_main_path_commit_wq);
+			}
 		}
 		MMPathTraceDRM(wdma);
 	}
