@@ -1620,16 +1620,19 @@ static int mtk_disp_wdma_probe(struct platform_device *pdev)
 	int irq;
 	int ret;
 
-	pr_emerg("WDMA_CHK: probe+ %s\n", dev_name(dev)); msleep(120);
+	pr_emerg("WDMA_CHK: probe+ %s\n", dev_name(dev)); msleep(100);
 	DDPMSG("%s+\n", __func__);
+	pr_emerg("WDMA_CHK: 1_ddpmsg\n"); msleep(100);
 	priv = devm_kzalloc(dev, sizeof(*priv), GFP_KERNEL);
 	if (!priv)
 		return -ENOMEM;
 
+	pr_emerg("WDMA_CHK: 2_kzalloc\n"); msleep(100);
 	irq = platform_get_irq(pdev, 0);
 	if (irq < 0)
 		return irq;
 
+	pr_emerg("WDMA_CHK: 3_irq=%d\n", irq); msleep(100);
 	comp_id = mtk_ddp_comp_get_id(dev->of_node, MTK_DISP_WDMA);
 	if ((int)comp_id < 0) {
 		dev_err(dev, "Failed to identify by alias: %d\n", comp_id);
