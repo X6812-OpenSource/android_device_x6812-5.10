@@ -309,6 +309,7 @@ int mtk_mipi_tx_cphy_lane_config(struct phy *phy,
 
 	/* TODO: support dual port MIPI lane_swap */
 	swap_base = params->lane_swap[i];
+	pr_emerg("MIPI_CHK: probe+\n"); msleep(100);
 	DDPINFO("%s+\n", __func__);
 	DDPDBG("MIPITX Lane Swap Enabled for DSI Port %d\n", i);
 	DDPDBG("MIPITX Lane Swap mapping: %d|%d|%d|%d|%d|%d\n",
@@ -433,6 +434,7 @@ int mtk_mipi_tx_cphy_lane_config_mt6983(struct phy *phy,
 
 	/* TODO: support dual port MIPI lane_swap */
 	swap_base = params->lane_swap[i];
+	pr_emerg("MIPI_CHK: probe+\n"); msleep(100);
 	DDPINFO("%s+\n", __func__);
 	DDPDBG("MIPITX Lane Swap Enabled for DSI Port %d\n", i);
 	DDPDBG("MIPITX Lane Swap mapping: %d|%d|%d|%d|%d|%d\n",
@@ -909,6 +911,7 @@ int mtk_mipi_tx_ssc_en(struct phy *phy, struct mtk_panel_ext *mtk_panel)
 	u16 pdelta1, ssc_prd;
 	u8 txdiv, div3;
 
+	pr_emerg("MIPI_CHK: probe+\n"); msleep(100);
 	DDPINFO("%s+\n", __func__);
 	if (mtk_panel->params->ssc_enable) {
 		data_rate = mtk_panel->params->data_rate;
@@ -965,6 +968,7 @@ int mtk_mipi_tx_ssc_en_N6(struct phy *phy, struct mtk_panel_ext *mtk_panel)
 	u8 txdiv;
 	unsigned int delta1 = 5; /* Delta1 is SSC range, default is 0%~-5% */
 
+	pr_emerg("MIPI_CHK: probe+\n"); msleep(100);
 	DDPINFO("%s+\n", __func__);
 	if (mtk_panel->params->ssc_enable) {
 		data_rate = mtk_panel->params->data_rate;
@@ -1011,6 +1015,7 @@ int mtk_mipi_tx_ssc_en_mt6768(struct phy *phy, struct mtk_panel_ext *mtk_panel)
 	u8 txdiv;
 	unsigned int delta1 = 2; /* Delta1 is SSC range, default is 0%~-5% */
 
+	pr_emerg("MIPI_CHK: probe+\n"); msleep(100);
 	DDPINFO("%s+\n", __func__);
 	if (mtk_panel->params->ssc_enable) {
 		data_rate = mtk_panel->params->data_rate;
@@ -1058,6 +1063,7 @@ int mtk_mipi_tx_ssc_en_mt6739(struct phy *phy, struct mtk_panel_ext *mtk_panel)
 	u8 txdiv;
 	unsigned int delta1 = 5; /* Delta1 is SSC range, default is 0%~-5% */
 
+	pr_emerg("MIPI_CHK: probe+\n"); msleep(100);
 	DDPINFO("%s+\n", __func__);
 	if (mtk_panel->params->ssc_enable) {
 		data_rate = mtk_panel->params->data_rate;
@@ -1869,6 +1875,7 @@ static int mtk_mipi_tx_pll_prepare_mt6779(struct clk_hw *hw)
 	unsigned int txdiv, txdiv0, txdiv1, tmp;
 	u64 pcw;
 
+	pr_emerg("MIPI_CHK: probe+\n"); msleep(100);
 	DDPINFO("%s+\n", __func__);
 
 	/* if mipitx is on, skip it... */
@@ -3112,6 +3119,7 @@ static void mtk_mipi_tx_pll_unprepare_mt6779(struct clk_hw *hw)
 {
 	struct mtk_mipi_tx *mipi_tx = mtk_mipi_tx_from_clk_hw(hw);
 
+	pr_emerg("MIPI_CHK: probe+\n"); msleep(100);
 	DDPINFO("%s+\n", __func__);
 	dev_dbg(mipi_tx->dev, "unprepare\n");
 
@@ -4140,6 +4148,7 @@ static int mtk_mipi_tx_probe(struct platform_device *pdev)
 	struct phy_provider *phy_provider;
 	int ret;
 
+	pr_emerg("MIPI_CHK: probe+\n"); msleep(100);
 	DDPINFO("%s+\n", __func__);
 
 	mipi_tx = devm_kzalloc(dev, sizeof(*mipi_tx), GFP_KERNEL);
@@ -4158,7 +4167,9 @@ static int mtk_mipi_tx_probe(struct platform_device *pdev)
 
 	mipi_tx->regs_pa = mem->start;
 
+	pr_emerg("MIPI_CHK: cmdq_reg+\n"); msleep(100);
 	mipi_tx->cmdq_base = cmdq_register_device(dev);
+	pr_emerg("MIPI_CHK: clk_reg+\n"); msleep(100);
 
 	if (disp_helper_get_stage() == DISP_HELPER_STAGE_NORMAL) {
 		ref_clk = devm_clk_get(dev, NULL);
@@ -4191,6 +4202,7 @@ static int mtk_mipi_tx_probe(struct platform_device *pdev)
 		}
 	}
 
+	pr_emerg("MIPI_CHK: phy_reg+\n"); msleep(100);
 	phy = devm_phy_create(dev, NULL, &mtk_mipi_tx_ops);
 	if (IS_ERR(phy)) {
 		ret = PTR_ERR(phy);
@@ -4207,10 +4219,12 @@ static int mtk_mipi_tx_probe(struct platform_device *pdev)
 
 	mipi_tx->dev = dev;
 
+	pr_emerg("MIPI_CHK: backup_imp+\n"); msleep(100);
 #ifdef MTK_FILL_MIPI_IMPEDANCE
 	mipi_tx->driver_data->backup_mipitx_impedance(mipi_tx);
 #endif
 
+	pr_emerg("MIPI_CHK: probe-\n"); msleep(100);
 	DDPINFO("%s-\n", __func__);
 
 	return of_clk_add_provider(dev->of_node, of_clk_src_simple_get,
