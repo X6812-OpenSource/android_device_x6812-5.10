@@ -5396,16 +5396,16 @@ static int mtk_drm_kms_init(struct drm_device *drm)
 	DDPINFO("%s-\n", __func__);
 	mtk_drm_init_dummy_table(private);
 
-	pr_emerg("DRM_CHK: first_enable+\n"); msleep(80);
-	mtk_drm_first_enable(drm);
+	pr_emerg("DRM_CHK: first_enable+ (SKIPPED)\n"); msleep(80);
+	/* mtk_drm_first_enable(drm); */
 
 	/*
 	 * When kernel init, SMI larb will get once for keeping
 	 * MTCMOS on. Then, this keeping will be released after
 	 * display keep MTCMOS by itself.
 	 */
-	pr_emerg("DRM_CHK: smi_pwr_off+\n"); msleep(80);
-	mtk_smi_init_power_off();
+	pr_emerg("DRM_CHK: smi_pwr_off+ (SKIPPED)\n"); msleep(80);
+	/* mtk_smi_init_power_off(); */
 	if (is_bdg_supported())
 		bdg_first_init();
 	return 0;
