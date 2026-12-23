@@ -1620,7 +1620,7 @@ static int mtk_disp_wdma_probe(struct platform_device *pdev)
 	int irq;
 	int ret;
 
-	pr_emerg("WDMA_CHK: probe+ %s\n", dev_name(dev)); msleep(50);
+	pr_emerg("WDMA_CHK: probe+ %s\n", dev_name(dev)); msleep(120);
 	DDPMSG("%s+\n", __func__);
 	priv = devm_kzalloc(dev, sizeof(*priv), GFP_KERNEL);
 	if (!priv)
@@ -1636,7 +1636,7 @@ static int mtk_disp_wdma_probe(struct platform_device *pdev)
 		return comp_id;
 	}
 
-	pr_emerg("WDMA_CHK: comp_init+\n"); msleep(50);
+	pr_emerg("WDMA_CHK: comp_init+ irq=%d id=%d\n", irq, comp_id); msleep(120);
 	ret = mtk_ddp_comp_init(dev, dev->of_node, &priv->ddp_comp, comp_id,
 				&mtk_disp_wdma_funcs);
 	if (ret) {
@@ -1646,11 +1646,11 @@ static int mtk_disp_wdma_probe(struct platform_device *pdev)
 
 	platform_set_drvdata(pdev, priv);
 
-	pr_emerg("WDMA_CHK: req_irq+ irq=%d\n", irq); msleep(50);
+	pr_emerg("WDMA_CHK: req_irq+ irq=%d\n", irq); msleep(120);
 	ret = devm_request_irq(dev, irq, mtk_wdma_irq_handler,
 			       IRQF_TRIGGER_NONE | IRQF_SHARED, dev_name(dev),
 			       priv);
-	pr_emerg("WDMA_CHK: req_irq- ret=%d\n", ret); msleep(50);
+	pr_emerg("WDMA_CHK: req_irq- ret=%d\n", ret); msleep(120);
 	if (ret < 0) {
 		DDPAEE("%s:%d, failed to request irq:%d ret:%d comp_id:%d\n",
 				__func__, __LINE__,
@@ -1716,9 +1716,9 @@ static int mtk_disp_wdma_probe(struct platform_device *pdev)
 
 	mtk_ddp_comp_pm_enable(&priv->ddp_comp);
 
-	pr_emerg("WDMA_CHK: comp_add+\n"); msleep(50);
+	pr_emerg("WDMA_CHK: comp_add+\n"); msleep(120);
 	ret = component_add(dev, &mtk_disp_wdma_component_ops);
-	pr_emerg("WDMA_CHK: comp_add- ret=%d\n", ret); msleep(50);
+	pr_emerg("WDMA_CHK: comp_add- ret=%d\n", ret); msleep(120);
 	if (ret != 0) {
 		dev_err(dev, "Failed to add component: %d\n", ret);
 		mtk_ddp_comp_pm_disable(&priv->ddp_comp);
