@@ -823,7 +823,6 @@ static void mtk_dsi_cphy_timconfig(struct mtk_dsi *dsi, void *handle)
 	u32 value = 0;
 	struct mtk_ddp_comp *comp = &dsi->ddp_comp;
 
-	pr_emerg("DSI_CHK: probe+\n"); msleep(100);
 	DDPINFO("%s+\n", __func__);
 	DDPMSG("%s, line: %d, data rate=%d\n", __func__, __LINE__, dsi->data_rate);
 	ui = (1000 / dsi->data_rate > 0) ? 1000 / dsi->data_rate : 1;
@@ -8022,7 +8021,6 @@ static void mtk_dsi_vdo_timing_change(struct mtk_dsi *dsi,
 		CRTC_MMP_MARK(index, mode_switch, 1, 0);
 	}
 
-	pr_emerg("DSI_CHK: probe+\n"); msleep(100);
 	DDPINFO("%s+\n", __func__);
 
 	if (!dsi) {
@@ -9334,7 +9332,6 @@ static int mtk_dsi_bind(struct device *dev, struct device *master, void *data)
 	struct drm_device *drm = data;
 	struct mtk_dsi *dsi = dev_get_drvdata(dev);
 
-	pr_emerg("DSI_CHK: probe+\n"); msleep(100);
 	DDPINFO("%s+\n", __func__);
 
 	if (dsi->is_slave)
@@ -9704,7 +9701,6 @@ static int mtk_dsi_probe(struct platform_device *pdev)
 	bool panel_lock = false; // TN modified by kexin.wang/860557 20230824 CR/EKFOGO4G-1553
 	int ret;
 
-	pr_emerg("DSI_CHK: probe+\n"); msleep(100);
 	DDPINFO("%s+\n", __func__);
 	dsi = devm_kzalloc(dev, sizeof(*dsi), GFP_KERNEL);
 	if (!dsi)
@@ -9717,20 +9713,17 @@ static int mtk_dsi_probe(struct platform_device *pdev)
 	dsi->is_slave = of_property_read_bool(dev->of_node,
 					      "mediatek,dual-dsi-slave");
 
-	pr_emerg("DSI_CHK: host_reg+\n"); msleep(100);
 	mtk_panel_lock(); // TN modified by kexin.wang/860557 20230824 CR/EKFOGO4G-1553
 	ret = mipi_dsi_host_register(&dsi->host);
 	if (ret < 0) {
 		dev_err(dev, "failed to register DSI host: %d\n", ret);
-		pr_emerg("DSI_CHK: panel_done+\n"); msleep(100);
-	mtk_panel_unlock(); // TN modified by kexin.wang/860557 20230824 CR/EKFOGO4G-1553
+		mtk_panel_unlock(); // TN modified by kexin.wang/860557 20230824 CR/EKFOGO4G-1553
 		return -EPROBE_DEFER;
 	}
 	of_id = of_match_device(mtk_dsi_of_match, &pdev->dev);
 	if (!of_id) {
 		dev_err(dev, "DSI device match failed\n");
-		pr_emerg("DSI_CHK: panel_done+\n"); msleep(100);
-	mtk_panel_unlock(); // TN modified by kexin.wang/860557 20230824 CR/EKFOGO4G-1553
+		mtk_panel_unlock(); // TN modified by kexin.wang/860557 20230824 CR/EKFOGO4G-1553
 		return -EPROBE_DEFER;
 	}
 
@@ -9773,7 +9766,6 @@ static int mtk_dsi_probe(struct platform_device *pdev)
 			line_back_to_LP = 6;
 		}
 	}
-	pr_emerg("DSI_CHK: panel_done+\n"); msleep(100);
 	mtk_panel_unlock(); // TN modified by kexin.wang/860557 20230824 CR/EKFOGO4G-1553
 	dsi->engine_clk = devm_clk_get(dev, "engine");
 	if (IS_ERR(dsi->engine_clk)) {

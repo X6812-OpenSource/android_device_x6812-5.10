@@ -6978,8 +6978,6 @@ static int __init mtk_drm_init(void)
 
 	DDPINFO("%s+\n", __func__);
 	for (i = 0; i < ARRAY_SIZE(mtk_drm_drivers); i++) {
-		pr_emerg("DRM_CHK: reg %s\n", mtk_drm_drivers[i]->driver.name);
-		msleep(80);
 		DDPINFO("%s register %s driver\n",
 			__func__, mtk_drm_drivers[i]->driver.name);
 		ret = platform_driver_register(mtk_drm_drivers[i]);
