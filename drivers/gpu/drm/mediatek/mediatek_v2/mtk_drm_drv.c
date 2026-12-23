@@ -6949,7 +6949,7 @@ static struct platform_driver *const mtk_drm_drivers[] = {
 	&mtk_disp_chist_driver,
 	&mtk_disp_ovl_driver,
 	&mtk_disp_rdma_driver,
-	&mtk_disp_wdma_driver,
+	/* &mtk_disp_wdma_driver, */
 	&mtk_disp_rsz_driver,
 	&mtk_mipi_tx_driver,
 	&mtk_dsi_driver,
