@@ -5880,7 +5880,7 @@ static int __init regulator_init(void)
 /* init early to allow our consumers to complete system booting */
 core_initcall(regulator_init);
 
-static int regulator_late_cleanup(struct device *dev, void *data)
+static int __maybe_unused regulator_late_cleanup(struct device *dev, void *data)
 {
 	struct regulator_dev *rdev = dev_to_rdev(dev);
 	struct regulation_constraints *c = rdev->constraints;
@@ -5940,8 +5940,10 @@ static void regulator_init_complete_work_function(struct work_struct *work)
 	 * not in use or always_on.  This is effectively the default
 	 * for DT and ACPI as they have full constraints.
 	 */
-	class_for_each_device(&regulator_class, NULL, NULL,
-			      regulator_late_cleanup);
+	/* Keep boot-on regulators enabled (avoid cutting active rails at 31.7s) */
+	if (0)
+		class_for_each_device(&regulator_class, NULL, NULL,
+				      regulator_late_cleanup);
 }
 
 static DECLARE_DELAYED_WORK(regulator_init_complete_work,
