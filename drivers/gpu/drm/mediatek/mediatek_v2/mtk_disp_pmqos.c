@@ -255,10 +255,26 @@ static bool mtk_disp_check_segment(struct mtk_drm_crtc *mtk_crtc,
 	return ret;
 }
 #ifdef CONFIG_MTK_FB_MMDVFS_SUPPORT
+static void mtk_disp_apply_hrt_mmclk(struct mtk_drm_private *priv,
+				     unsigned int disp_perf_idx, int volt,
+				     int layer_num, const char *func)
+{
+	int ret;
+
+	if (!IS_ERR_OR_NULL(priv->hrt_bw_request) && disp_perfs)
+		icc_set_bw(priv->hrt_bw_request, 0, disp_perfs[disp_perf_idx]);
+
+	if (!IS_ERR_OR_NULL(mm_freq_request)) {
+		ret = regulator_set_voltage(mm_freq_request, volt, INT_MAX);
+		if (ret)
+			DDPPR_ERR("%s:regulator_set_voltage fail\n", func);
+	}
+	DDPMSG("%s layer_num = %d, volt = %d\n", func, layer_num, volt);
+}
+
 void mtk_disp_hrt_mmclk_request_mt6768(struct mtk_drm_crtc *mtk_crtc, unsigned int bw)
 {
 	int layer_num;
-	int ret;
 	unsigned long long bw_base;
 	struct drm_crtc *crtc = &mtk_crtc->base;
 	struct mtk_drm_private *priv = crtc->dev->dev_private;
@@ -284,25 +300,15 @@ void mtk_disp_hrt_mmclk_request_mt6768(struct mtk_drm_crtc *mtk_crtc, unsigned i
 			req_level = hrt_req_level_mt6768;
 	}
 
-	if (layer_num <= req_level[0].layer_num) {
-		icc_set_bw(priv->hrt_bw_request, 0, disp_perfs[HRT_LEVEL_LEVEL2]);
-		ret = regulator_set_voltage(mm_freq_request, req_level[0].volt, INT_MAX);
-		if (ret)
-			DDPPR_ERR("%s:regulator_set_voltage fail\n", __func__);
-		DDPMSG("%s layer_num = %d, volt = %d\n", __func__, layer_num, req_level[0].volt);
-	} else if (layer_num > req_level[0].layer_num && layer_num <= req_level[1].layer_num) {
-		icc_set_bw(priv->hrt_bw_request, 0, disp_perfs[HRT_LEVEL_LEVEL1]);
-		ret = regulator_set_voltage(mm_freq_request, req_level[1].volt, INT_MAX);
-		if (ret)
-			DDPPR_ERR("%s:regulator_set_voltage fail\n", __func__);
-		DDPMSG("%s layer_num = %d, volt = %d\n", __func__, layer_num, req_level[1].volt);
-	} else if (layer_num > req_level[1].layer_num) {
-		icc_set_bw(priv->hrt_bw_request, 0, disp_perfs[HRT_LEVEL_LEVEL0]);
-		ret = regulator_set_voltage(mm_freq_request, req_level[2].volt, INT_MAX);
-		if (ret)
-			DDPPR_ERR("%s:regulator_set_voltage fail\n", __func__);
-		DDPMSG("%s layer_num = %d, volt = %d\n", __func__, layer_num, req_level[2].volt);
-	}
+	if (layer_num <= req_level[0].layer_num)
+		mtk_disp_apply_hrt_mmclk(priv, HRT_LEVEL_LEVEL2, req_level[0].volt,
+					 layer_num, __func__);
+	else if (layer_num <= req_level[1].layer_num)
+		mtk_disp_apply_hrt_mmclk(priv, HRT_LEVEL_LEVEL1, req_level[1].volt,
+					 layer_num, __func__);
+	else
+		mtk_disp_apply_hrt_mmclk(priv, HRT_LEVEL_LEVEL0, req_level[2].volt,
+					 layer_num, __func__);
 }
 
 void mtk_disp_hrt_mmclk_request_mt6761(struct mtk_drm_crtc *mtk_crtc, unsigned int bw)
@@ -641,12 +647,15 @@ void mtk_drm_set_mmclk(struct drm_crtc *crtc, int level,
 		__func__, __LINE__, idx, g_freq_level[idx], freq);
 
 	opp = dev_pm_opp_find_freq_ceil(crtc->dev->dev, &freq);
+	if (IS_ERR(opp))
+		return;
 	volt = dev_pm_opp_get_voltage(opp);
 	dev_pm_opp_put(opp);
-	ret = regulator_set_voltage(mm_freq_request, volt, INT_MAX);
-
-	if (ret)
-		DDPPR_ERR("%s:regulator_set_voltage fail\n", __func__);
+	if (!IS_ERR_OR_NULL(mm_freq_request)) {
+		ret = regulator_set_voltage(mm_freq_request, volt, INT_MAX);
+		if (ret)
+			DDPPR_ERR("%s:regulator_set_voltage fail\n", __func__);
+	}
 
 }
 
