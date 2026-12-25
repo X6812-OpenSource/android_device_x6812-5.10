@@ -7346,7 +7346,6 @@ void mtk_drm_crtc_first_enable(struct drm_crtc *crtc)
 	unsigned int crtc_id = drm_crtc_index(&mtk_crtc->base);
 	struct mtk_drm_private *priv = crtc->dev->dev_private;
 
-	pr_emerg("DRM_CHK: fe_init_para+\n"); msleep(80);
 	mtk_drm_crtc_init_para(crtc);
 
 	if (mtk_crtc->enabled) {
@@ -7355,7 +7354,6 @@ void mtk_drm_crtc_first_enable(struct drm_crtc *crtc)
 	}
 	DDPINFO("crtc%d do %s\n", crtc_id, __func__);
 #ifndef DRM_CMDQ_DISABLE
-	pr_emerg("DRM_CHK: fe_cmdq+\n"); msleep(80);
 	cmdq_mbox_enable(mtk_crtc->gce_obj.client[CLIENT_CFG]->chan);
 #endif
 
@@ -7366,7 +7364,6 @@ void mtk_drm_crtc_first_enable(struct drm_crtc *crtc)
 	mtk_crtc_prepare_dual_pipe(mtk_crtc);
 
 	/* 2. start trigger loop first to keep gce alive */
-	pr_emerg("DRM_CHK: fe_trig_loop+\n"); msleep(80);
 	if (mtk_crtc_with_trigger_loop(crtc)) {
 		if (mtk_crtc_with_sodi_loop(crtc) &&
 			(!mtk_crtc_is_frame_trigger_mode(crtc)))
@@ -7380,20 +7377,16 @@ void mtk_drm_crtc_first_enable(struct drm_crtc *crtc)
 	}
 
 	/* 3. Regsister configuration */
-	pr_emerg("DRM_CHK: fe_ddp_cfg+\n"); msleep(80);
 	mtk_crtc_first_enable_ddp_config(mtk_crtc);
 
 	if (disp_helper_get_stage() == DISP_HELPER_STAGE_NORMAL) {
 		/* 4. power on mtcmos */
-		pr_emerg("DRM_CHK: fe_top_clk_en+\n"); msleep(80);
 		mtk_drm_top_clk_prepare_enable(crtc->dev);
 
 		/* 5. prepare modules would be used in this CRTC */
-		pr_emerg("DRM_CHK: fe_ddp_prep+\n"); msleep(80);
 		mtk_crtc_ddp_prepare(mtk_crtc);
 
 		/* 6. sodi config */
-		pr_emerg("DRM_CHK: fe_sodi+\n"); msleep(80);
 		if (priv->data->sodi_config) {
 			struct mtk_ddp_comp *comp;
 			int i, j;
@@ -7404,11 +7397,9 @@ void mtk_drm_crtc_first_enable(struct drm_crtc *crtc)
 		}
 	}
 
-	pr_emerg("DRM_CHK: fe_gce_slot+\n"); msleep(80);
 	mtk_gce_backup_slot_init(mtk_crtc);
 
 	/* 7. set vblank*/
-	pr_emerg("DRM_CHK: fe_vblank+\n"); msleep(80);
 	drm_crtc_vblank_on(crtc);
 
 	/* 8. enable fake vsync if necessary */
@@ -7423,10 +7414,8 @@ void mtk_drm_crtc_first_enable(struct drm_crtc *crtc)
 	 * We power off mtcmos at the end of the display initialization.
 	 * Here we only decrease ref count, the power will hold on.
 	 */
-	pr_emerg("DRM_CHK: fe_top_clk_dis+\n"); msleep(80);
 	if (disp_helper_get_stage() == DISP_HELPER_STAGE_NORMAL)
 		mtk_drm_top_clk_disable_unprepare(crtc->dev);
-	pr_emerg("DRM_CHK: fe_done\n"); msleep(80);
 }
 
 void mtk_drm_crtc_disable(struct drm_crtc *crtc, bool need_wait, bool skip_esd)
