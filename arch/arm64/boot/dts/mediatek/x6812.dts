@@ -119,4 +119,13 @@
 		};
 	};
 };
+&mali {
+	interrupt-parent = <&sysirq>;
+	interrupts =
+		<GIC_SPI 274 IRQ_TYPE_LEVEL_LOW>,
+		<GIC_SPI 275 IRQ_TYPE_LEVEL_LOW>,
+		<GIC_SPI 276 IRQ_TYPE_LEVEL_LOW>,
+		<GIC_SPI 277 IRQ_TYPE_LEVEL_LOW>,
+		<GIC_SPI 278 IRQ_TYPE_LEVEL_LOW>;
+};
 
