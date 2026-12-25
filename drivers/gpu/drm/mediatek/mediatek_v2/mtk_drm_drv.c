@@ -5311,6 +5311,7 @@ static int mtk_drm_kms_init(struct drm_device *drm)
 		}
 	}
 
+	pr_emerg("DRM_CHK: crtc_done\n"); msleep(120);
 	/* Use OVL device for all DMA memory allocations */
 	np = private->comp_node[private->data->main_path_data
 					->path[DDP_MAJOR][0][0]];
@@ -5353,6 +5354,7 @@ static int mtk_drm_kms_init(struct drm_device *drm)
 		goto err_unset_dma_parms;
 	}
 
+	pr_emerg("DRM_CHK: dma_dev_ok\n"); msleep(120);
 	/*
 	 * We don't use the drm_irq_install() helpers provided by the DRM
 	 * core, so we need to set this manually in order to allow the
@@ -5364,8 +5366,9 @@ static int mtk_drm_kms_init(struct drm_device *drm)
 		goto err_unset_dma_parms;
 
 	drm_kms_helper_poll_init(drm);
-	pr_emerg("DRM_CHK: mode_cfg_reset+\n"); msleep(80);
+	pr_emerg("DRM_CHK: mode_cfg_reset+\n"); msleep(120);
 	drm_mode_config_reset(drm);
+	pr_emerg("DRM_CHK: mode_cfg_reset-\n"); msleep(120);
 
 	INIT_WORK(&private->unreference.work, mtk_unreference_work);
 	INIT_LIST_HEAD(&private->unreference.list);
@@ -5387,12 +5390,16 @@ static int mtk_drm_kms_init(struct drm_device *drm)
 	mtk_drm_debugfs_init(drm, private);
 #endif
 	disp_dbg_init(drm);
+	pr_emerg("DRM_CHK: dbg_init-\n"); msleep(120);
 	mtk_drm_svp_init(drm);
+	pr_emerg("DRM_CHK: svp_init-\n"); msleep(120);
 
 	PanelMaster_Init(drm);
+	pr_emerg("DRM_CHK: pm_init-\n"); msleep(120);
 	if (mtk_drm_helper_get_opt(private->helper_opt,
 			MTK_DRM_OPT_MMDVFS_SUPPORT))
 		mtk_drm_mmdvfs_init(drm->dev);
+	pr_emerg("DRM_CHK: mmdvfs-\n"); msleep(120);
 	DDPINFO("%s-\n", __func__);
 	mtk_drm_init_dummy_table(private);
 
@@ -5410,6 +5417,7 @@ static int mtk_drm_kms_init(struct drm_device *drm)
 		mtk_smi_init_power_off();
 	if (is_bdg_supported())
 		bdg_first_init();
+	pr_emerg("DRM_CHK: kms_init-\n"); msleep(120);
 	return 0;
 
 err_unset_dma_parms:
@@ -5810,8 +5818,9 @@ static int mtk_drm_bind(struct device *dev)
 	if (ret < 0)
 		goto err_free;
 
-	pr_emerg("DRM_CHK: drm_dev_register+\n"); msleep(80);
+	pr_emerg("DRM_CHK: drm_dev_register+\n"); msleep(120);
 	ret = drm_dev_register(drm, 0);
+	pr_emerg("DRM_CHK: drm_dev_register- ret=%d\n", ret); msleep(120);
 	if (ret < 0)
 		goto err_deinit;
 
@@ -5823,6 +5832,7 @@ static int mtk_drm_bind(struct device *dev)
 	mtk_drm_assert_init(drm);
 #endif
 
+	pr_emerg("DRM_CHK: bind-\n"); msleep(120);
 	DDPINFO("%s-\n", __func__);
 
 	return 0;
