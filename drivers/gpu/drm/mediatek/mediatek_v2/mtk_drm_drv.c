@@ -5403,9 +5403,9 @@ static int mtk_drm_kms_init(struct drm_device *drm)
 	DDPINFO("%s-\n", __func__);
 	mtk_drm_init_dummy_table(private);
 
-	pr_emerg("DRM_CHK: first_enable+\n"); msleep(80);
+	pr_emerg("DRM_CHK: first_enable+\n"); msleep(350);
 	mtk_drm_first_enable(drm);
-	pr_emerg("DRM_CHK: first_enable-\n"); msleep(80);
+	pr_emerg("DRM_CHK: first_enable-\n"); msleep(350);
 
 	/*
 	 * When kernel init, SMI larb will get once for keeping
