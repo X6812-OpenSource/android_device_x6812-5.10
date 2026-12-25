@@ -49,8 +49,55 @@
 		alloc-ranges = <0 0x40000000 0 0x50000000>;
 	};
 };
+&disp_mutex0 {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 223 IRQ_TYPE_LEVEL_LOW>;
+};
+&disp_ovl0 {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 230 IRQ_TYPE_LEVEL_LOW>;
+};
+&disp_rdma0 {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 231 IRQ_TYPE_LEVEL_LOW>;
+};
+&disp_wdma0 {
+	status = "disabled";
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 232 IRQ_TYPE_LEVEL_LOW>;
+};
+&disp_color0 {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 233 IRQ_TYPE_LEVEL_LOW>;
+};
+&disp_ccorr0 {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 234 IRQ_TYPE_LEVEL_LOW>;
+};
+&disp_aal0 {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 235 IRQ_TYPE_LEVEL_LOW>;
+};
+&disp_gamma0 {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 236 IRQ_TYPE_LEVEL_LOW>;
+};
+&disp_dither0 {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 237 IRQ_TYPE_LEVEL_LOW>;
+};
+&disp_ovl0_2l {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 242 IRQ_TYPE_LEVEL_LOW>;
+};
+&disp_rsz0 {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 293 IRQ_TYPE_LEVEL_LOW>;
+};
 &dsi0 {
 	status = "okay";
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 238 IRQ_TYPE_LEVEL_LOW>;
 	#address-cells = <1>;
 	#size-cells = <0>;
 	panel1@0 {
@@ -73,6 +120,3 @@
 	};
 };
 
-&disp_wdma0 {
-	status = "disabled";
-};
