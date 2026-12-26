@@ -56,13 +56,13 @@ int mtk_set_vgpu_power_on_flag(int power_on_id)
 void mtk_kbase_gpu_memory_debug_init(void) {}
 void mtk_kbase_gpu_memory_debug_remove(void) {}
 void mtk_kbase_reset_gpu_meminfo(void) {}
-void mtk_kbase_set_gpu_meminfo(int index, int pid, int pages) {}
+void mtk_kbase_set_gpu_meminfo(ssize_t index, int pid, int used_pages) {}
 unsigned int g_mtk_gpu_total_memory_usage_in_pages_proc;
-int mtk_common_init(struct platform_device *pdev, struct kbase_device *kbdev) { return 0; }
-int mtk_common_deinit(struct platform_device *pdev, struct kbase_device *kbdev) { return 0; }
+int mtk_common_init(struct kbase_device *kbdev) { return 0; }
+void mtk_common_deinit(struct kbase_device *kbdev) {}
 int mtk_kbase_gpu_debug_log(void) { return 0; }
 int mtk_set_mt_gpufreq_target(int freq_id) { return 0; }
-unsigned int mtk_get_gpu_loading(void) { return 0; }
+bool mtk_get_gpu_loading(unsigned int *pLoading) { if (pLoading) *pLoading = 0; return true; }
 void mtk_GPU_STALL_RAW(unsigned int *diff, int size) {}
 void (*ged_dvfs_cal_gpu_utilization_fp)(unsigned int *pui32Loading,
 	unsigned int *pui32Block, unsigned int *pui32Idle);
