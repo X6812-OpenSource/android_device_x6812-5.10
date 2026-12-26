@@ -101,13 +101,13 @@ static int pm_callback_power_on_nolock(struct kbase_device *kbdev)
 		mali_pr_info("vgpu enable ret=%d\n", ret);
 	}
 
-	for (i = 0; i < ARRAY_SIZE(mfg_clks); i++) {
+	for (i = 0; i < 5; i++) {
 		if (!IS_ERR_OR_NULL(mfg_clks[i])) {
 			ret = clk_prepare_enable(mfg_clks[i]);
 			mali_pr_info("clk(%s) enable ret=%d\n", mfg_clk_names[i], ret);
 		}
 	}
-	/* Switch clk_mux (index 4) to clk_sub_parent (SYSPLL_D3, 364MHz) */
+	/* Switch clk_mux (index 4) to clk_sub_parent (SYSPLL_D3, 364MHz) before CG */
 	if (!IS_ERR_OR_NULL(clk_sub_parent)) {
 		ret = clk_prepare_enable(clk_sub_parent);
 		if (ret)
@@ -118,13 +118,18 @@ static int pm_callback_power_on_nolock(struct kbase_device *kbdev)
 		if (ret)
 			mali_pr_info("clk_set_parent(sub) ret=%d\n", ret);
 	}
-	/* MT6768 external CG / MFG async bridge control (0x13000000) */
+	if (!IS_ERR_OR_NULL(mfg_clks[5])) {
+		ret = clk_prepare_enable(mfg_clks[5]);
+		mali_pr_info("clk(%s) enable ret=%d\n", mfg_clk_names[5], ret);
+	}
+	/* MT6768 external CG / MFG async bridge + TIMESTAMP control (0x13000000) */
 	if (g_mfg_base) {
 		u32 val = readl(g_mfg_base + 0xb0);
 		val &= ~((1U << 8) | (1U << 10));
 		writel(val, g_mfg_base + 0xb0);
 		writel(readl(g_mfg_base + 0x20) | (0xFU << 22), g_mfg_base + 0x20);
 		writel(readl(g_mfg_base + 0x24) | 1U, g_mfg_base + 0x24);
+		writel(0x00000003, g_mfg_base + 0x130);
 	}
 	mtk_set_vgpu_power_on_flag(MTK_VGPU_POWER_ON);
 	return 1;
