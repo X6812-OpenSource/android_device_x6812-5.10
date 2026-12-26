@@ -107,11 +107,16 @@ static int pm_callback_power_on_nolock(struct kbase_device *kbdev)
 			mali_pr_info("clk(%s) enable ret=%d\n", mfg_clk_names[i], ret);
 		}
 	}
-	/* Switch clk_mux (index 4) to clk_main_parent (MFGPLL) */
-	if (!IS_ERR_OR_NULL(mfg_clks[4]) && !IS_ERR_OR_NULL(clk_main_parent)) {
-		ret = clk_set_parent(mfg_clks[4], clk_main_parent);
+	/* Switch clk_mux (index 4) to clk_sub_parent (SYSPLL_D3, 364MHz) */
+	if (!IS_ERR_OR_NULL(clk_sub_parent)) {
+		ret = clk_prepare_enable(clk_sub_parent);
 		if (ret)
-			mali_pr_info("clk_set_parent(main) ret=%d\n", ret);
+			mali_pr_info("clk_sub_parent enable ret=%d\n", ret);
+	}
+	if (!IS_ERR_OR_NULL(mfg_clks[4]) && !IS_ERR_OR_NULL(clk_sub_parent)) {
+		ret = clk_set_parent(mfg_clks[4], clk_sub_parent);
+		if (ret)
+			mali_pr_info("clk_set_parent(sub) ret=%d\n", ret);
 	}
 	/* MT6768 external CG / MFG async bridge control (0x13000000) */
 	if (g_mfg_base) {
@@ -133,12 +138,12 @@ static void pm_callback_power_off_nolock(struct kbase_device *kbdev)
 		return;
 
 	mtk_set_vgpu_power_on_flag(MTK_VGPU_POWER_OFF);
-	if (!IS_ERR_OR_NULL(mfg_clks[4]) && !IS_ERR_OR_NULL(clk_sub_parent))
-		clk_set_parent(mfg_clks[4], clk_sub_parent);
 	for (i = ARRAY_SIZE(mfg_clks) - 1; i >= 0; i--) {
 		if (!IS_ERR_OR_NULL(mfg_clks[i]))
 			clk_disable_unprepare(mfg_clks[i]);
 	}
+	if (!IS_ERR_OR_NULL(clk_sub_parent))
+		clk_disable_unprepare(clk_sub_parent);
 	if (!IS_ERR_OR_NULL(reg_vgpu))
 		regulator_disable(reg_vgpu);
 	if (!IS_ERR_OR_NULL(reg_vsram_gpu))
