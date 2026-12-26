@@ -4,7 +4,7 @@ include $(src)/Kbuild-mtk-custom-env
 
 curr := platform/mtk_platform_common
 
-ifneq ($(MTK_PLATFORM),mt6768)
+ifeq ($(CONFIG_MTK_GPU_MT6768_SUPPORT),)
 mali_kbase-y += $(curr)/mtk_platform_common.o
 
 mali_kbase-y += $(curr)/mtk_mfg_counter.o
