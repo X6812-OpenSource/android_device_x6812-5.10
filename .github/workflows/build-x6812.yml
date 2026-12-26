@@ -18,8 +18,13 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [nksu, ksu]
     env:
       PROFILE: ${{ inputs.profile || 'android' }}
+      VARIANT: ${{ matrix.variant }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,13 +39,18 @@ jobs:
             libelf-dev libssl-dev lld-14 llvm-14 python3 rsync zstd
           echo /usr/lib/llvm-14/bin >> "$GITHUB_PATH"
 
+      - name: Setup KernelSU
+        if: matrix.variant == 'ksu'
+        run: |
+          curl -LSs https://raw.githubusercontent.com/tiann/KernelSU/main/kernel/setup.sh | bash -s v0.9.5
+
       - name: Cache ccache
         uses: actions/cache@v4
         with:
           path: ~/.ccache
-          key: ccache-x6812-${{ env.PROFILE }}-${{ github.run_id }}
+          key: ccache-x6812-${{ env.PROFILE }}-${{ matrix.variant }}-${{ github.run_id }}
           restore-keys: |
-            ccache-x6812-${{ env.PROFILE }}-
+            ccache-x6812-${{ env.PROFILE }}-${{ matrix.variant }}-
 
       - name: Configure and build
         shell: bash
@@ -71,6 +81,9 @@ jobs:
           fragments=("$configs/x6812_usb.config")
           if [[ "$PROFILE" == android ]]; then
             fragments+=("$configs/x6812_android.config")
+          fi
+          if [[ "$VARIANT" == ksu ]]; then
+            fragments+=("$configs/x6812_ksu.config")
           fi
 
           (
@@ -117,6 +130,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: x6812-5.10-${{ env.PROFILE }}
+          name: x6812-5.10-${{ env.PROFILE }}-${{ matrix.variant }}
           path: artifacts/
           if-no-files-found: warn
