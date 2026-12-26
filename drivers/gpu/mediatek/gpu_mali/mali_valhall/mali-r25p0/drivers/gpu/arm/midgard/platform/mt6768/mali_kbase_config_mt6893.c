@@ -8,6 +8,7 @@
 #include <linux/of.h>
 #include <linux/device.h>
 #include <linux/mutex.h>
+#include <linux/regulator/consumer.h>
 #include <mali_kbase.h>
 #include <mali_kbase_defs.h>
 #include <mali_kbase_config.h>
@@ -34,6 +35,8 @@ static const char * const mfg_clk_names[] = {
 	"subsys_mfg_cg",
 };
 static struct clk *mfg_clks[ARRAY_SIZE(mfg_clk_names)];
+static struct regulator *reg_vgpu;
+static struct regulator *reg_vsram_gpu;
 
 int mtk_get_vgpu_power_on_flag(void)
 {
@@ -82,6 +85,17 @@ static int pm_callback_power_on_nolock(struct kbase_device *kbdev)
 	if (g_is_suspend == 1)
 		return 0;
 
+	if (!IS_ERR_OR_NULL(reg_vsram_gpu)) {
+		ret = regulator_enable(reg_vsram_gpu);
+		if (ret)
+			mali_pr_info("regulator_enable(vsram_gpu) failed: %d\n", ret);
+	}
+	if (!IS_ERR_OR_NULL(reg_vgpu)) {
+		ret = regulator_enable(reg_vgpu);
+		if (ret)
+			mali_pr_info("regulator_enable(vgpu) failed: %d\n", ret);
+	}
+
 	for (i = 0; i < ARRAY_SIZE(mfg_clks); i++) {
 		if (!IS_ERR_OR_NULL(mfg_clks[i])) {
 			ret = clk_prepare_enable(mfg_clks[i]);
@@ -106,6 +120,10 @@ static void pm_callback_power_off_nolock(struct kbase_device *kbdev)
 		if (!IS_ERR_OR_NULL(mfg_clks[i]))
 			clk_disable_unprepare(mfg_clks[i]);
 	}
+	if (!IS_ERR_OR_NULL(reg_vgpu))
+		regulator_disable(reg_vgpu);
+	if (!IS_ERR_OR_NULL(reg_vsram_gpu))
+		regulator_disable(reg_vsram_gpu);
 }
 
 static int pm_callback_power_on(struct kbase_device *kbdev)
@@ -168,6 +186,13 @@ int mtk_platform_init(struct kbase_device *kbdev)
 
 	if (!kbdev)
 		return -1;
+
+	reg_vsram_gpu = devm_regulator_get_optional(kbdev->dev, "vsram_gpu");
+	if (IS_ERR(reg_vsram_gpu))
+		mali_pr_info("reg_vsram_gpu err=%ld\n", PTR_ERR(reg_vsram_gpu));
+	reg_vgpu = devm_regulator_get_optional(kbdev->dev, "vgpu");
+	if (IS_ERR(reg_vgpu))
+		mali_pr_info("reg_vgpu err=%ld\n", PTR_ERR(reg_vgpu));
 
 	np = of_find_compatible_node(NULL, NULL, "mediatek,gpufreq");
 	if (np) {

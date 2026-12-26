@@ -120,6 +120,8 @@
 	};
 };
 &mali {
+	vgpu-supply = <&mt6358_vgpu_reg>;
+	vsram_gpu-supply = <&mt6358_vsram_gpu_reg>;
 	interrupt-parent = <&sysirq>;
 	interrupts =
 		<GIC_SPI 274 IRQ_TYPE_LEVEL_LOW>,
