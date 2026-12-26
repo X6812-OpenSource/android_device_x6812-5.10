@@ -1739,6 +1739,8 @@ static void mtk_mipi_tx_pll_unprepare_mt6761(struct clk_hw *hw)
 	DDPDBG("%s-\n", __func__);
 }
 
+static void mtk_mipi_tx_pll_unprepare_mt6768(struct clk_hw *hw);
+
 static int mtk_mipi_tx_pll_prepare_mt6768(struct clk_hw *hw)
 {
 	struct mtk_mipi_tx *mipi_tx = mtk_mipi_tx_from_clk_hw(hw);
@@ -1747,10 +1749,15 @@ static int mtk_mipi_tx_pll_prepare_mt6768(struct clk_hw *hw)
 
 	DDPDBG("%s+\n", __func__);
 
-	/* if mipitx is on, skip it... */
+	/* if mipitx is on, skip it unless doing full kernel re-init */
 	if (mtk_is_mipi_tx_enable(hw)) {
+#ifndef CONFIG_MTK_DISP_NO_LK
 		DDPINFO("%s: mipitx already on\n", __func__);
 		return 0;
+#else
+		DDPINFO("%s: mipitx on from LK, resetting for clean re-init\n", __func__);
+		mtk_mipi_tx_pll_unprepare_mt6768(hw);
+#endif
 	}
 
 	rate = (mipi_tx->data_rate_adpt) ? mipi_tx->data_rate_adpt :

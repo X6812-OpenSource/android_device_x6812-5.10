@@ -38,6 +38,12 @@ config MTK_DISP_LOGGER
 	  If this value is Y, display driver would
 	  initial display loggger during driver probe
 	  stage, but can still manual disable this function
+
+config MTK_DISP_NO_LK
+	bool "Do not assume display was initialized in LK"
+	help
+	  Skip LK handoff assumptions so DSI0, MIPI-TX PLL, and the panel
+	  driver perform full initialization from kernel DRM probe/enable.
 	  through debugfs or procfs.
 
 config MTK_RECU_FENCE_LOCK
