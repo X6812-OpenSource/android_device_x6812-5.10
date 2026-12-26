@@ -122,6 +122,7 @@
 	};
 };
 &mali {
+	/delete-property/ ged-supply;
 	vgpu-supply = <&mt_pmic_vgpu_buck_reg>;
 	vsram_gpu-supply = <&mt_pmic_vsram_gpu_ldo_reg>;
 	interrupt-parent = <&sysirq>;
