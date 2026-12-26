@@ -5,6 +5,7 @@
  */
 
 #include <linux/clk.h>
+#include <linux/io.h>
 #include <linux/of.h>
 #include <linux/device.h>
 #include <linux/mutex.h>
@@ -35,6 +36,9 @@ static const char * const mfg_clk_names[] = {
 	"subsys_mfg_cg",
 };
 static struct clk *mfg_clks[ARRAY_SIZE(mfg_clk_names)];
+static struct clk *clk_main_parent;
+static struct clk *clk_sub_parent;
+static void __iomem *g_mfg_base;
 static struct regulator *reg_vgpu;
 static struct regulator *reg_vsram_gpu;
 
@@ -103,6 +107,20 @@ static int pm_callback_power_on_nolock(struct kbase_device *kbdev)
 			mali_pr_info("clk(%s) enable ret=%d\n", mfg_clk_names[i], ret);
 		}
 	}
+	/* Switch clk_mux (index 4) to clk_main_parent (MFGPLL) */
+	if (!IS_ERR_OR_NULL(mfg_clks[4]) && !IS_ERR_OR_NULL(clk_main_parent)) {
+		ret = clk_set_parent(mfg_clks[4], clk_main_parent);
+		if (ret)
+			mali_pr_info("clk_set_parent(main) ret=%d\n", ret);
+	}
+	/* MT6768 external CG / MFG async bridge control (0x13000000) */
+	if (g_mfg_base) {
+		u32 val = readl(g_mfg_base + 0xb0);
+		val &= ~((1U << 8) | (1U << 10));
+		writel(val, g_mfg_base + 0xb0);
+		writel(readl(g_mfg_base + 0x20) | (0xFU << 22), g_mfg_base + 0x20);
+		writel(readl(g_mfg_base + 0x24) | 1U, g_mfg_base + 0x24);
+	}
 	mtk_set_vgpu_power_on_flag(MTK_VGPU_POWER_ON);
 	return 1;
 }
@@ -115,6 +133,8 @@ static void pm_callback_power_off_nolock(struct kbase_device *kbdev)
 		return;
 
 	mtk_set_vgpu_power_on_flag(MTK_VGPU_POWER_OFF);
+	if (!IS_ERR_OR_NULL(mfg_clks[4]) && !IS_ERR_OR_NULL(clk_sub_parent))
+		clk_set_parent(mfg_clks[4], clk_sub_parent);
 	for (i = ARRAY_SIZE(mfg_clks) - 1; i >= 0; i--) {
 		if (!IS_ERR_OR_NULL(mfg_clks[i]))
 			clk_disable_unprepare(mfg_clks[i]);
@@ -201,10 +221,21 @@ int mtk_platform_init(struct kbase_device *kbdev)
 				mali_pr_info("of_clk_get_by_name(%s) err=%ld\n",
 					     mfg_clk_names[i], PTR_ERR(mfg_clks[i]));
 		}
+		clk_main_parent = of_clk_get_by_name(np, "clk_main_parent");
+		if (IS_ERR(clk_main_parent))
+			mali_pr_info("of_clk_get_by_name(clk_main_parent) err=%ld\n",
+				     PTR_ERR(clk_main_parent));
+		clk_sub_parent = of_clk_get_by_name(np, "clk_sub_parent");
+		if (IS_ERR(clk_sub_parent))
+			mali_pr_info("of_clk_get_by_name(clk_sub_parent) err=%ld\n",
+				     PTR_ERR(clk_sub_parent));
 		of_node_put(np);
 	} else {
 		mali_pr_info("mediatek,gpufreq node not found\n");
 	}
+	g_mfg_base = ioremap(0x13000000, 0x1000);
+	if (!g_mfg_base)
+		mali_pr_info("ioremap(0x13000000) failed\n");
 
 	g_is_suspend = -1;
 	mali_pr_info("@%s: standalone mt6768 init done\n", __func__);
