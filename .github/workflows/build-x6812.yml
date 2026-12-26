@@ -39,10 +39,10 @@ jobs:
             libelf-dev libssl-dev lld-14 llvm-14 python3 rsync zstd
           echo /usr/lib/llvm-14/bin >> "$GITHUB_PATH"
 
-      - name: Setup KernelSU
+      - name: Setup KernelSU-Next
         if: matrix.variant == 'ksu'
         run: |
-          curl -LSs https://raw.githubusercontent.com/tiann/KernelSU/main/kernel/setup.sh | bash -s v0.9.5
+          curl -LSs https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh | bash -s
 
       - name: Cache ccache
         uses: actions/cache@v4
