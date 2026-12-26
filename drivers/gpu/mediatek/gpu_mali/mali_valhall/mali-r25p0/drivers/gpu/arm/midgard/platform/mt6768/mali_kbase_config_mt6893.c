@@ -58,6 +58,7 @@ int mtk_set_vgpu_power_on_flag(int power_on_id)
 
 void mtk_kbase_gpu_memory_debug_init(void) {}
 void mtk_kbase_gpu_memory_debug_remove(void) {}
+void proc_mali_register(void) {}
 void mtk_kbase_reset_gpu_meminfo(void) {}
 void mtk_kbase_set_gpu_meminfo(ssize_t index, int pid, int used_pages) {}
 unsigned int g_mtk_gpu_total_memory_usage_in_pages_proc;
