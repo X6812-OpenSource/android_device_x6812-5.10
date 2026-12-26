@@ -14,7 +14,7 @@
 #include "mali_kbase_cpu_mt6893.h"
 #include "mali_kbase_config_platform.h"
 #include "platform/mtk_platform_common.h"
-#include "gpufreq_v2.h"
+#include "mtk_gpufreq.h"
 #include "ged_dvfs.h"
 
 #define MALI_TAG "[GPU/MALI]"
