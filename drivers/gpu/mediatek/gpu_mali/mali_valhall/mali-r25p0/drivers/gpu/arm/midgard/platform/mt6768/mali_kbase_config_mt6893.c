@@ -14,6 +14,8 @@
 #include "mali_kbase_cpu_mt6893.h"
 #include "mali_kbase_config_platform.h"
 #include "platform/mtk_platform_common.h"
+#include "gpufreq_v2.h"
+#include "ged_dvfs.h"
 
 #define MALI_TAG "[GPU/MALI]"
 #define mali_pr_info(fmt, args...) pr_info(MALI_TAG "[INFO]" fmt, ##args)
@@ -53,6 +55,23 @@ int mtk_set_vgpu_power_on_flag(int power_on_id)
 
 void mtk_kbase_gpu_memory_debug_init(void) {}
 void mtk_kbase_gpu_memory_debug_remove(void) {}
+void mtk_kbase_reset_gpu_meminfo(void) {}
+void mtk_kbase_set_gpu_meminfo(int index, int pid, int pages) {}
+unsigned int g_mtk_gpu_total_memory_usage_in_pages_proc;
+int mtk_common_init(struct platform_device *pdev, struct kbase_device *kbdev) { return 0; }
+int mtk_common_deinit(struct platform_device *pdev, struct kbase_device *kbdev) { return 0; }
+int mtk_kbase_gpu_debug_log(void) { return 0; }
+int mtk_set_mt_gpufreq_target(int freq_id) { return 0; }
+unsigned int mtk_get_gpu_loading(void) { return 0; }
+void mtk_GPU_STALL_RAW(unsigned int *diff, int size) {}
+void (*ged_dvfs_cal_gpu_utilization_fp)(unsigned int *pui32Loading,
+	unsigned int *pui32Block, unsigned int *pui32Idle);
+void (*ged_dvfs_gpu_freq_commit_fp)(unsigned long ui32NewFreqID,
+	GED_DVFS_COMMIT_TYPE eCommitType, int *pbCommited);
+void gpufreq_dump_infra_status(void) {}
+unsigned int gpufreq_get_cur_freq(enum gpufreq_target target) { return 500000; }
+unsigned int gpufreq_get_cur_volt(enum gpufreq_target target) { return 80000; }
+unsigned int gpufreq_get_shader_present(void) { return 0; }
 
 static int pm_callback_power_on_nolock(struct kbase_device *kbdev)
 {
