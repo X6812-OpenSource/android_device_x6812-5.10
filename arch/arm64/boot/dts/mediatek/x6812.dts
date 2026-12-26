@@ -13,6 +13,8 @@
 &mt6358regulator {
 	mt_pmic_vsim1_ldo_reg: ldo_vsim1 {};
 	mt_pmic_vsim2_ldo_reg: ldo_vsim2 {};
+	mt_pmic_vgpu_buck_reg: buck_vgpu {};
+	mt_pmic_vsram_gpu_ldo_reg: ldo_vsram_gpu {};
 };
 
 &mmc0 {
@@ -120,8 +122,8 @@
 	};
 };
 &mali {
-	vgpu-supply = <&mt6358_vgpu_reg>;
-	vsram_gpu-supply = <&mt6358_vsram_gpu_reg>;
+	vgpu-supply = <&mt_pmic_vgpu_buck_reg>;
+	vsram_gpu-supply = <&mt_pmic_vsram_gpu_ldo_reg>;
 	interrupt-parent = <&sysirq>;
 	interrupts =
 		<GIC_SPI 274 IRQ_TYPE_LEVEL_LOW>,
