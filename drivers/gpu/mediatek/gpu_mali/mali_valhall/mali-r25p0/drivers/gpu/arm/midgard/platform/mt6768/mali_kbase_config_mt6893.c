@@ -1,228 +1,107 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
  * Copyright (c) 2019 MediaTek Inc.
+ * Standalone MT6768 platform power/clock bringup for mali-r25p0.
  */
 
-#include <linux/ioport.h>
+#include <linux/clk.h>
 #include <linux/of.h>
-#include <linux/of_address.h>
 #include <linux/device.h>
-#include <linux/delay.h>
-#include <linux/spinlock.h>
+#include <linux/mutex.h>
 #include <mali_kbase.h>
 #include <mali_kbase_defs.h>
 #include <mali_kbase_config.h>
 #include "mali_kbase_cpu_mt6893.h"
 #include "mali_kbase_config_platform.h"
 #include "platform/mtk_platform_common.h"
-#include "ged_dvfs.h"
-#include "mtk_gpufreq.h"
-#if IS_ENABLED(CONFIG_MTK_AEE_IPANIC)
-#include <mboot_params.h>
-#endif
-#if IS_ENABLED(CONFIG_MTK_GPU_SWPM_SUPPORT)
-#include <mtk_gpu_power_sspm_ipi.h>
-#endif
 
-#define MALI_TAG				"[GPU/MALI]"
-#define mali_pr_info(fmt, args...)		pr_info(MALI_TAG"[INFO]"fmt, ##args)
-#define mali_pr_debug(fmt, args...)		pr_debug(MALI_TAG"[DEBUG]"fmt, ##args)
+#define MALI_TAG "[GPU/MALI]"
+#define mali_pr_info(fmt, args...) pr_info(MALI_TAG "[INFO]" fmt, ##args)
 
 DEFINE_MUTEX(g_mfg_lock);
-
-//FIXME
-static int g_curFreqID;
+static DEFINE_MUTEX(g_flag_lock);
+static int g_vgpu_power_on_flag;
 static int g_is_suspend;
 
-enum gpu_dvfs_status_step {
-	GPU_DVFS_STATUS_STEP_1 = 0x1,
-	GPU_DVFS_STATUS_STEP_2 = 0x2,
-	GPU_DVFS_STATUS_STEP_3 = 0x3,
-	GPU_DVFS_STATUS_STEP_4 = 0x4,
-	GPU_DVFS_STATUS_STEP_5 = 0x5,
-	GPU_DVFS_STATUS_STEP_6 = 0x6,
-	GPU_DVFS_STATUS_STEP_7 = 0x7,
-	GPU_DVFS_STATUS_STEP_8 = 0x8,
-	GPU_DVFS_STATUS_STEP_9 = 0x9,
-	GPU_DVFS_STATUS_STEP_A = 0xA,
-	GPU_DVFS_STATUS_STEP_B = 0xB,
-	GPU_DVFS_STATUS_STEP_C = 0xC,
-	GPU_DVFS_STATUS_STEP_D = 0xD,
-	GPU_DVFS_STATUS_STEP_E = 0xE,
-	GPU_DVFS_STATUS_STEP_F = 0xF,
+static const char * const mfg_clk_names[] = {
+	"mtcmos_mfg_async",
+	"mtcmos_mfg",
+	"mtcmos_mfg_core0",
+	"mtcmos_mfg_core1",
+	"clk_mux",
+	"subsys_mfg_cg",
 };
+static struct clk *mfg_clks[ARRAY_SIZE(mfg_clk_names)];
 
-static inline void gpu_dvfs_status_footprint(enum gpu_dvfs_status_step step)
+int mtk_get_vgpu_power_on_flag(void)
 {
-#if IS_ENABLED(CONFIG_MTK_AEE_IPANIC)
-	aee_rr_rec_gpu_dvfs_status(step |
-				(aee_rr_curr_gpu_dvfs_status() & 0xF0));
-#endif
+	int val;
+
+	mutex_lock(&g_flag_lock);
+	val = g_vgpu_power_on_flag;
+	mutex_unlock(&g_flag_lock);
+	return val;
 }
 
-static inline void gpu_dvfs_status_reset_footprint(void)
+int mtk_set_vgpu_power_on_flag(int power_on_id)
 {
-#if IS_ENABLED(CONFIG_MTK_AEE_IPANIC)
-	aee_rr_rec_gpu_dvfs_status(0);
-#endif
+	mutex_lock(&g_flag_lock);
+	g_vgpu_power_on_flag = power_on_id;
+	mutex_unlock(&g_flag_lock);
+	return 0;
 }
+
+void mtk_kbase_gpu_memory_debug_init(void) {}
+void mtk_kbase_gpu_memory_debug_remove(void) {}
 
 static int pm_callback_power_on_nolock(struct kbase_device *kbdev)
 {
-#if defined(CONFIG_MTK_GPUFREQ_V2)
-	if (gpufreq_bringup()) {
-		mtk_set_vgpu_power_on_flag(MTK_VGPU_POWER_ON);
-		return 1;
-	}
-
-	if (!gpufreq_power_ctrl_enable()) {
-		mtk_set_vgpu_power_on_flag(MTK_VGPU_POWER_ON);
-		ged_dvfs_gpu_clock_switch_notify(1);
-		return 1;
-	}
-#else
-	if (mt_gpufreq_bringup()) {
-		mtk_set_vgpu_power_on_flag(MTK_VGPU_POWER_ON);
-		return 1;
-	}
-
-	if (!mt_gpufreq_power_ctl_en()) {
-		mtk_set_vgpu_power_on_flag(MTK_VGPU_POWER_ON);
-		ged_dvfs_gpu_clock_switch_notify(1);
-		return 1;
-	}
-#endif
+	int i, ret;
 
 	if (mtk_get_vgpu_power_on_flag() == MTK_VGPU_POWER_ON)
 		return 0;
-
-	mali_pr_debug("@%s: power on ...\n", __func__);
-
-	gpu_dvfs_status_footprint(GPU_DVFS_STATUS_STEP_1);
-
-	if (g_is_suspend == 1) {
-		mali_pr_info("@%s: discard powering on since GPU is suspended\n", __func__);
+	if (g_is_suspend == 1)
 		return 0;
+
+	for (i = 0; i < ARRAY_SIZE(mfg_clks); i++) {
+		if (!IS_ERR_OR_NULL(mfg_clks[i])) {
+			ret = clk_prepare_enable(mfg_clks[i]);
+			if (ret)
+				mali_pr_info("clk_prepare_enable(%s) failed: %d\n",
+					     mfg_clk_names[i], ret);
+		}
 	}
-
-	/* on,off/ SWCG(BG3D)/ MTCMOS/ BUCK */
-#if defined(CONFIG_MTK_GPUFREQ_V2)
-	if (gpufreq_power_control(POWER_ON) < 0) {
-		mali_pr_info("@%s: fail to power on\n", __func__);
-		return 0;
-	}
-#else
-	mt_gpufreq_power_control(POWER_ON, CG_ON, MTCMOS_ON, BUCK_ON);
-#endif
-
-	gpu_dvfs_status_footprint(GPU_DVFS_STATUS_STEP_2);
-
-#if defined(CONFIG_MTK_GPUFREQ_V2)
-	gpufreq_set_timestamp();
-#else
-	mt_gpufreq_set_timestamp();
-#endif
-
-	/* set a flag to enable GPU DVFS */
 	mtk_set_vgpu_power_on_flag(MTK_VGPU_POWER_ON);
-
-	gpu_dvfs_status_footprint(GPU_DVFS_STATUS_STEP_3);
-
-	/* resume frequency */
-	mtk_set_mt_gpufreq_target(g_curFreqID);
-
-	gpu_dvfs_status_footprint(GPU_DVFS_STATUS_STEP_4);
-
-#ifdef ENABLE_COMMON_DVFS
-	ged_dvfs_gpu_clock_switch_notify(1);
-#endif
-
-	gpu_dvfs_status_footprint(GPU_DVFS_STATUS_STEP_5);
-
 	return 1;
 }
 
 static void pm_callback_power_off_nolock(struct kbase_device *kbdev)
 {
-#if defined(CONFIG_MTK_GPUFREQ_V2)
-	if (gpufreq_bringup())
-		return;
-
-	if (!gpufreq_power_ctrl_enable())
-		return;
-#else
-	if (mt_gpufreq_bringup())
-		return;
-
-	if (!mt_gpufreq_power_ctl_en())
-		return;
-#endif
+	int i;
 
 	if (mtk_get_vgpu_power_on_flag() == MTK_VGPU_POWER_OFF)
 		return;
 
-	mali_pr_debug("@%s: power off ...\n", __func__);
-
-	gpu_dvfs_status_footprint(GPU_DVFS_STATUS_STEP_6);
-
-#ifdef ENABLE_COMMON_DVFS
-	ged_dvfs_gpu_clock_switch_notify(0);
-#endif
-
-	gpu_dvfs_status_footprint(GPU_DVFS_STATUS_STEP_7);
-
-	/* set a flag to disable GPU DVFS */
 	mtk_set_vgpu_power_on_flag(MTK_VGPU_POWER_OFF);
-
-	gpu_dvfs_status_footprint(GPU_DVFS_STATUS_STEP_8);
-
-	/* suspend frequency */
-	g_curFreqID = mtk_get_ged_dvfs_last_commit_idx();
-
-	gpu_dvfs_status_footprint(GPU_DVFS_STATUS_STEP_9);
-
-	/* check MFG bus if idle */
-#if defined(CONFIG_MTK_GPUFREQ_V2)
-	gpufreq_check_bus_idle();
-#else
-	mt_gpufreq_check_bus_idle();
-#endif
-
-	gpu_dvfs_status_footprint(GPU_DVFS_STATUS_STEP_A);
-
-	/* on,off/ SWCG(BG3D)/ MTCMOS/ BUCK */
-#if defined(CONFIG_MTK_GPUFREQ_V2)
-	if (gpufreq_power_control(POWER_OFF) < 0) {
-		mali_pr_info("@%s: fail to power off\n", __func__);
-		return;
+	for (i = ARRAY_SIZE(mfg_clks) - 1; i >= 0; i--) {
+		if (!IS_ERR_OR_NULL(mfg_clks[i]))
+			clk_disable_unprepare(mfg_clks[i]);
 	}
-#else
-	mt_gpufreq_power_control(POWER_OFF, CG_OFF, MTCMOS_OFF, BUCK_OFF);
-#endif
-
-	gpu_dvfs_status_footprint(GPU_DVFS_STATUS_STEP_B);
 }
 
 static int pm_callback_power_on(struct kbase_device *kbdev)
 {
-	int ret = 0;
+	int ret;
 
 	mutex_lock(&g_mfg_lock);
 	ret = pm_callback_power_on_nolock(kbdev);
-#if IS_ENABLED(CONFIG_MTK_GPU_SWPM_SUPPORT)
-	MTKGPUPower_model_resume();
-#endif
 	mutex_unlock(&g_mfg_lock);
-
 	return ret;
 }
 
 static void pm_callback_power_off(struct kbase_device *kbdev)
 {
 	mutex_lock(&g_mfg_lock);
-#if IS_ENABLED(CONFIG_MTK_GPU_SWPM_SUPPORT)
-	MTKGPUPower_model_suspend();
-#endif
 	pm_callback_power_off_nolock(kbdev);
 	mutex_unlock(&g_mfg_lock);
 }
@@ -230,54 +109,27 @@ static void pm_callback_power_off(struct kbase_device *kbdev)
 static void pm_callback_power_suspend(struct kbase_device *kbdev)
 {
 	mutex_lock(&g_mfg_lock);
-
-	if (mtk_get_vgpu_power_on_flag() == MTK_VGPU_POWER_ON) {
+	if (mtk_get_vgpu_power_on_flag() == MTK_VGPU_POWER_ON)
 		pm_callback_power_off_nolock(kbdev);
-		mali_pr_info("@%s: force powering off GPU\n", __func__);
-	}
 	g_is_suspend = 1;
-	mali_pr_info("@%s: gpu_suspend\n", __func__);
-
-	gpu_dvfs_status_footprint(GPU_DVFS_STATUS_STEP_E);
-
 	mutex_unlock(&g_mfg_lock);
 }
 
 static void pm_callback_power_resume(struct kbase_device *kbdev)
 {
 	mutex_lock(&g_mfg_lock);
-
 	g_is_suspend = 0;
-	mali_pr_info("@%s: gpu_resume\n", __func__);
-
-	gpu_dvfs_status_footprint(GPU_DVFS_STATUS_STEP_F);
-
 	mutex_unlock(&g_mfg_lock);
 }
 
 struct kbase_pm_callback_conf pm_callbacks = {
 	.power_on_callback = pm_callback_power_on,
 	.power_off_callback = pm_callback_power_off,
-	.power_suspend_callback  = pm_callback_power_suspend,
+	.power_suspend_callback = pm_callback_power_suspend,
 	.power_resume_callback = pm_callback_power_resume,
 };
 
-#ifndef CONFIG_OF
-static struct kbase_io_resources io_resources = {
-	.job_irq_number = 68,
-	.mmu_irq_number = 69,
-	.gpu_irq_number = 70,
-	.io_memory_region = {
-	.start = 0xFC010000,
-	.end = 0xFC010000 + (4096 * 4) - 1
-	}
-};
-#endif
-
 static struct kbase_platform_config versatile_platform_config = {
-#ifndef CONFIG_OF
-	.io_resources = &io_resources
-#endif
 };
 
 struct kbase_platform_config *kbase_get_platform_config(void)
@@ -287,24 +139,31 @@ struct kbase_platform_config *kbase_get_platform_config(void)
 
 int kbase_platform_early_init(void)
 {
-	/* Nothing needed at this stage */
 	return 0;
 }
 
 int mtk_platform_init(struct kbase_device *kbdev)
 {
+	struct device_node *np;
+	int i;
 
-	if (!kbdev) {
-		mali_pr_info("@%s: input parameter is NULL\n", __func__);
+	if (!kbdev)
 		return -1;
+
+	np = of_find_compatible_node(NULL, NULL, "mediatek,gpufreq");
+	if (np) {
+		for (i = 0; i < ARRAY_SIZE(mfg_clk_names); i++) {
+			mfg_clks[i] = of_clk_get_by_name(np, mfg_clk_names[i]);
+			if (IS_ERR(mfg_clks[i]))
+				mali_pr_info("of_clk_get_by_name(%s) err=%ld\n",
+					     mfg_clk_names[i], PTR_ERR(mfg_clks[i]));
+		}
+		of_node_put(np);
+	} else {
+		mali_pr_info("mediatek,gpufreq node not found\n");
 	}
 
-	gpu_dvfs_status_reset_footprint();
-
-	//FIXME
 	g_is_suspend = -1;
-
-	mali_pr_info("@%s: initialize successfully\n", __func__);
-
+	mali_pr_info("@%s: standalone mt6768 init done\n", __func__);
 	return 0;
 }
