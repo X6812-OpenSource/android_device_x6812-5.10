@@ -86,22 +86,20 @@ static int pm_callback_power_on_nolock(struct kbase_device *kbdev)
 		return 0;
 
 	if (!IS_ERR_OR_NULL(reg_vsram_gpu)) {
+		regulator_set_voltage(reg_vsram_gpu, 850000, 1050000);
 		ret = regulator_enable(reg_vsram_gpu);
-		if (ret)
-			mali_pr_info("regulator_enable(vsram_gpu) failed: %d\n", ret);
+		mali_pr_info("vsram_gpu enable ret=%d\n", ret);
 	}
 	if (!IS_ERR_OR_NULL(reg_vgpu)) {
+		regulator_set_voltage(reg_vgpu, 750000, 950000);
 		ret = regulator_enable(reg_vgpu);
-		if (ret)
-			mali_pr_info("regulator_enable(vgpu) failed: %d\n", ret);
+		mali_pr_info("vgpu enable ret=%d\n", ret);
 	}
 
 	for (i = 0; i < ARRAY_SIZE(mfg_clks); i++) {
 		if (!IS_ERR_OR_NULL(mfg_clks[i])) {
 			ret = clk_prepare_enable(mfg_clks[i]);
-			if (ret)
-				mali_pr_info("clk_prepare_enable(%s) failed: %d\n",
-					     mfg_clk_names[i], ret);
+			mali_pr_info("clk(%s) enable ret=%d\n", mfg_clk_names[i], ret);
 		}
 	}
 	mtk_set_vgpu_power_on_flag(MTK_VGPU_POWER_ON);
