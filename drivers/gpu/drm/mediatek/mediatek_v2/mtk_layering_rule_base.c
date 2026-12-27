@@ -2180,12 +2180,12 @@ _copy_layer_info_from_disp(struct drm_mtk_layering_info *disp_info_user,
 		    copy_from_user(l_info->mml_cfg[disp_idx],
 				   disp_info_user->mml_cfg[disp_idx],
 				   mml_cfg_size)) {
-			DDPMSG("%s:%d copy failed:(0x%p,0x%p), size:%ld\n",
+			DDPMSG("%s:%d mml_cfg copy failed:(0x%p,0x%p), size:%ld, ignoring\n",
 					__func__, __LINE__,
 					l_info->mml_cfg[disp_idx],
 					disp_info_user->mml_cfg[disp_idx],
 					mml_cfg_size);
-			return -EFAULT;
+			memset(l_info->mml_cfg[disp_idx], 0, mml_cfg_size);
 		}
 	}
 

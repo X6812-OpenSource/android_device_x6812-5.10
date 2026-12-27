@@ -596,6 +596,8 @@ struct drm_mtk_layering_info {
 	int layer_num[LYE_CRTC];
 	int gles_head[LYE_CRTC];
 	int gles_tail[LYE_CRTC];
+	__u32 disp_caps[LYE_CRTC];
+	int mc_info[LYE_CRTC];
 	int hrt_num;
 	__u32 disp_idx;
 	__u32 disp_list;
@@ -604,6 +606,7 @@ struct drm_mtk_layering_info {
 	__u32 hrt_weight;
 	__u32 hrt_idx;
 	struct mml_frame_info *mml_cfg[LYE_CRTC];
+	__u32 reserved_ext[22];
 };
 
 /**
