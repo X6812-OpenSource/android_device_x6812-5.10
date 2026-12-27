@@ -2176,7 +2176,8 @@ _copy_layer_info_from_disp(struct drm_mtk_layering_info *disp_info_user,
 					layer_size);
 			return -EFAULT;
 		}
-		if (copy_from_user(l_info->mml_cfg[disp_idx],
+		if (disp_info_user->mml_cfg[disp_idx] &&
+		    copy_from_user(l_info->mml_cfg[disp_idx],
 				   disp_info_user->mml_cfg[disp_idx],
 				   mml_cfg_size)) {
 			DDPMSG("%s:%d copy failed:(0x%p,0x%p), size:%ld\n",
