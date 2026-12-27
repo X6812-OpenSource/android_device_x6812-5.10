@@ -42,7 +42,7 @@ jobs:
       - name: Setup KernelSU-Next
         if: matrix.variant == 'ksu'
         run: |
-          curl -LSs https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh | bash -s
+          curl -fsSL --retry 5 --retry-delay 3 https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh | bash -s
 
       - name: Cache ccache
         uses: actions/cache@v4
