@@ -2122,12 +2122,10 @@ static int check_disp_info(struct drm_mtk_layering_info *disp_info)
 		}
 	}
 
-	/* these are set by kernel, should be 0 */
-	if (disp_info->res_idx || disp_info->hrt_weight || disp_info->hrt_idx) {
-		DDPPR_ERR("[HRT] fail, res_idx %d, hrt_weight %u, hrt_idx %u\n", disp_info->res_idx,
-			  disp_info->hrt_weight, disp_info->hrt_idx);
-		return -1;
-	}
+	/* Moto HWC may pass non-zero hrt_weight; clear output fields instead of failing */
+	disp_info->res_idx = 0;
+	disp_info->hrt_weight = 0;
+	disp_info->hrt_idx = 0;
 
 	return 0;
 }
