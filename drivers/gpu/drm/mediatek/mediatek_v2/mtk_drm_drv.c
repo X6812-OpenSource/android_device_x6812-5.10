@@ -5492,6 +5492,23 @@ int mtk_drm_fm_lcm_auto_test(struct drm_device *dev, void *data,
 }
 #endif
 
+static int mtk_drm_ioctl_kick_idle(struct drm_device *dev, void *data,
+				     struct drm_file *file_priv)
+{
+	unsigned int *crtc_id = data;
+	struct drm_crtc *crtc;
+
+	if (!crtc_id)
+		return -EINVAL;
+
+	crtc = drm_crtc_find(dev, file_priv, *crtc_id);
+	if (!crtc)
+		return -ENOENT;
+
+	mtk_drm_idlemgr_kick(__func__, crtc, 1);
+	return 0;
+}
+
 static const struct drm_ioctl_desc mtk_ioctls[] = {
 	DRM_IOCTL_DEF_DRV(MTK_GEM_CREATE, mtk_gem_create_ioctl,
 			  DRM_UNLOCKED | DRM_AUTH | DRM_RENDER_ALLOW),
@@ -5625,6 +5642,8 @@ static const struct drm_ioctl_desc mtk_ioctls[] = {
 			  DRM_UNLOCKED),
 	DRM_IOCTL_DEF_DRV(MTK_SEC_HND_TO_GEM_HND, mtk_drm_sec_hnd_to_gem_hnd,
 			DRM_UNLOCKED | DRM_AUTH | DRM_RENDER_ALLOW),
+	DRM_IOCTL_DEF_DRV(MTK_KICK_IDLE, mtk_drm_ioctl_kick_idle,
+			  DRM_UNLOCKED),
 };
 
 #if IS_ENABLED(CONFIG_COMPAT)
@@ -5696,6 +5715,7 @@ static const struct drm_ioctl32_desc mtk_compat_ioctls[] = {
 	DRM_IOCTL32_DEF_DRV(MTK_GET_PQ_CAPS, NULL),
 	DRM_IOCTL32_DEF_DRV(MTK_SET_PQ_CAPS, NULL),
 	DRM_IOCTL32_DEF_DRV(MTK_SEC_HND_TO_GEM_HND, NULL),
+	DRM_IOCTL32_DEF_DRV(MTK_KICK_IDLE, NULL),
 };
 
 long mtk_drm_compat_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)

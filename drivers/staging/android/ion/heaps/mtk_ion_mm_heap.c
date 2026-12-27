@@ -504,7 +504,7 @@ static struct ion_heap_ops mm_heap_ops = {
 static struct ion_mtk_mm_heap mm_heap = {
 	.heap = {
 		.ops = &mm_heap_ops,
-		.type = ION_HEAP_TYPE_CUSTOM,
+		.type = ION_HEAP_TYPE_MTK_MM,
 		.flags = ION_HEAP_FLAG_DEFER_FREE,
 		.name = "mtk_ion_mm_heap",
 	}
