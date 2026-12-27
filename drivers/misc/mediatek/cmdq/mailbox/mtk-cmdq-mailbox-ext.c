@@ -201,6 +201,7 @@ struct cmdq {
 	struct clk		*clock_timer;
 	bool			suspended;
 	atomic_t		usage;
+	atomic_t		irq_disabled;
 	atomic_t		mbox_usage;
 	struct mutex		mbox_mutex;
 	struct workqueue_struct *timeout_wq;
@@ -402,6 +403,8 @@ static s32 cmdq_clk_enable(struct cmdq *cmdq)
 			usage, err, cmdq->suspended ? "true" : "false");
 	else if (usage == 1) {
 		cmdq_log("cmdq begin mbox");
+		if (atomic_xchg(&cmdq->irq_disabled, 0))
+			enable_irq(cmdq->irq);
 		id = cmdq_util_get_hw_id((u32)cmdq->base_pa);
 
 		if (mminfra_gce_cg && !mminfra_gce_cg(id)) {
@@ -1241,7 +1244,8 @@ static irqreturn_t cmdq_irq_handler(int irq, void *dev)
 		cmdq_err("%s irq:%d cmdq:%pa suspend:%d usage:%d",
 			__func__, irq, &cmdq->base_pa, cmdq->suspended,
 			atomic_read(&cmdq->usage));
-		disable_irq_nosync(irq);
+		if (!atomic_xchg(&cmdq->irq_disabled, 1))
+			disable_irq_nosync(irq);
 		return IRQ_NONE;
 	}
 #if IS_ENABLED(CONFIG_MTK_IRQ_MONITOR_DEBUG)

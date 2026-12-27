@@ -134,3 +134,23 @@
 		<GIC_SPI 278 IRQ_TYPE_LEVEL_LOW>;
 };
 
+&gce {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 170 IRQ_TYPE_LEVEL_LOW>;
+};
+
+&gce_mbox {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 170 IRQ_TYPE_LEVEL_LOW>;
+};
+
+&iommu {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 174 IRQ_TYPE_LEVEL_LOW>;
+};
+
+&mmsys_config {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 240 IRQ_TYPE_LEVEL_LOW>;
+};
+
