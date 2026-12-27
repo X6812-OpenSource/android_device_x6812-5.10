@@ -131,8 +131,10 @@ int ged_ge_alloc(int region_num, uint32_t *region_sizes)
 		goto err_entry_file;
 	}
 
-	/* Avoid using the unpredictable value for Fuzzing */
-	region_num = GE_ALLOC_STRUCT_NUM;
+	if (region_num <= 0 || region_num > GE_ALLOC_STRUCT_NUM) {
+		GED_PDEBUG("invalid region_num:%d\n", region_num);
+		goto err_kmalloc;
+	}
 
 	entry->region_num = region_num;
 	entry->data =
