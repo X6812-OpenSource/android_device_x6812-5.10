@@ -168,6 +168,8 @@
 
 &bdg_support {
 	compatible = "mediatek,disp,bdg_enabled";
+	bdg_mm_clk = <270>;
+	bdg_rxtx_ratio = <225>;
 };
 
 &pio {
