@@ -103,7 +103,7 @@
 	#address-cells = <1>;
 	#size-cells = <0>;
 	panel1@0 {
-		compatible = "sc,nt36672c,dphy,vdo,120hz";
+		compatible = "sc,nt36672c,vdo,90hz,6382";
 		reg = <0>;
 		reset-gpios = <&pio 45 0>;
 		pinctrl-names = "default";
@@ -152,5 +152,58 @@
 &mmsys_config {
 	interrupt-parent = <&sysirq>;
 	interrupts = <GIC_SPI 240 IRQ_TYPE_LEVEL_LOW>;
+	pinctrl-names = "6382_rst_out1_gpio", "6382_rst_out0_gpio";
+	pinctrl-0 = <&mtkfb_pins_6382_rst_out1_gpio>;
+	pinctrl-1 = <&mtkfb_pins_6382_rst_out0_gpio>;
+};
+
+&bdg_support {
+	compatible = "mediatek,disp,bdg_enabled";
+};
+
+&pio {
+	mtkfb_pins_6382_rst_out1_gpio: 6382_rst_out1_gpio {
+		pins_cmd_dat {
+			pinmux = <0x2500>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	mtkfb_pins_6382_rst_out0_gpio: 6382_rst_out0_gpio {
+		pins_cmd_dat {
+			pinmux = <0x2500>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	spislv_pins_default: spislv_mode_default {
+		pins_cmd_dat {
+			pinmux = <0x1102 0x1202 0x1302 0x1402>;
+			drive-strength = <3>;
+		};
+	};
+};
+
+&spi4 {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&spislv_pins_default>;
+
+	spislv@0 {
+		compatible = "mediatek,spi_slave";
+		reg = <0>;
+		spi-max-frequency = <55000000>;
+		spi-tx-bus-width = <1>;
+		spi-rx-bus-width = <1>;
+		low-speed-tick-delay = /bits/ 8 <1>;
+		low-speed-early-trans = /bits/ 8 <0>;
+		high-speed-tick-delay = /bits/ 8 <1>;
+		high-speed-early-trans = /bits/ 8 <1>;
+		slave-drive-strength = /bits/ 8 <3>;
+	};
 };
 
