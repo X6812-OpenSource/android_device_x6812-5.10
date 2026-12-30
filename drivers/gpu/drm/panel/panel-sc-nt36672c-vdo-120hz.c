@@ -455,15 +455,15 @@ static struct drm_display_mode default_mode = {
 };
 
 static struct drm_display_mode performance_mode = {
-	.clock = 382716,
+	.clock = 292147,
 	.hdisplay = HAC,
-	.hsync_start = HAC + 165,//HFP
-	.hsync_end = HAC + 165 + 22,//HSA
-	.htotal = HAC + 165 + 22 + 22,//HBP
+	.hsync_start = HAC + 80,//HFP
+	.hsync_end = HAC + 80 + 80,//HSA
+	.htotal = HAC + 80 + 80 + 40,//HBP
 	.vdisplay = VAC,
-	.vsync_start = VAC + 892,//VFP
-	.vsync_end = VAC + 892 + 10,//VSA
-	.vtotal = VAC + 892 + 10 + 10,//VBP3299
+	.vsync_start = VAC + 54,//VFP
+	.vsync_end = VAC + 54 + 4,//VSA
+	.vtotal = VAC + 54 + 4 + 18,//VBP
 };
 
 static struct drm_display_mode performance_mode1 = {
@@ -480,15 +480,16 @@ static struct drm_display_mode performance_mode1 = {
 
 #if defined(CONFIG_MTK_PANEL_EXT)
 static struct mtk_panel_params ext_params = {
-	.pll_clk = 588,
+	.pll_clk = 380,
 	.vfp_low_power = 4205,//45hz
 	.cust_esd_check = 0,
 	.esd_check_enable = 0,
 	.lcm_esd_check_table[0] = {
 		.cmd = 0x0A, .count = 1, .para_list[0] = 0x9C,
 	},
+	.output_mode = MTK_PANEL_DSC_SINGLE_PORT,
 	.dsc_params = {
-		.enable = 0,
+		.enable = 1,
 		.ver = 17,
 		.slice_mode = 1,
 		.rgb_swap = 0,
@@ -498,19 +499,19 @@ static struct mtk_panel_params ext_params = {
 		.dsc_line_buf_depth = 9,
 		.bp_enable = 1,
 		.bit_per_pixel = 128,
-		.pic_height = 2400,
+		.pic_height = 2460,
 		.pic_width = 1080,
-		.slice_height = 8,
+		.slice_height = 20,
 		.slice_width = 540,
 		.chunk_size = 540,
 		.xmit_delay = 170,
 		.dec_delay = 526,
 		.scale_value = 32,
-		.increment_interval = 43,
+		.increment_interval = 113,
 		.decrement_interval = 7,
 		.line_bpg_offset = 12,
-		.nfl_bpg_offset = 3511,
-		.slice_bpg_offset = 3255,
+		.nfl_bpg_offset = 1294,
+		.slice_bpg_offset = 1302,
 		.initial_offset = 6144,
 		.final_offset = 7072,
 		.flatness_minqp = 3,
@@ -522,32 +523,32 @@ static struct mtk_panel_params ext_params = {
 		.rc_tgt_offset_hi = 3,
 		.rc_tgt_offset_lo = 3,
 		},
-	.data_rate = 1181,
+	.data_rate = 760,
 	.dyn_fps = {
-		.switch_en = 1, .vact_timing_fps = 120,
+		.switch_en = 0, .vact_timing_fps = 60,
 	},
 	.dyn = {
-		.switch_en = 1,
-		.pll_clk = 581,
+		.switch_en = 0,
+		.pll_clk = 380,
 		.vfp_lp_dyn = 4178,
-		.hfp = 161,
-		.vfp = 2528,
+		.hfp = 80,
+		.vfp = 54,
 		.max_vfp_for_msync_dyn = 3995, /*Msync 2.0*/
 	},
-	.lfr_enable = 1,
+	.lfr_enable = 0,
 	.lfr_minimum_fps = 60,
 
 	/*Msync 2.0*/
-	.msync2_enable = 1,
+	.msync2_enable = 0,
 	.max_vfp_for_msync = 3995,//4095, //PP only supprt 0xFFF for vfp max value
 
 };
 
 static struct mtk_panel_params ext_params_90hz = {
-	.pll_clk = 588,
+	.pll_clk = 380,
 	.vfp_low_power = 2546,//60hz
 	.cust_esd_check = 0,
-	.esd_check_enable = 1,
+	.esd_check_enable = 0,
 	.lcm_esd_check_table[0] = {
 
 		.cmd = 0x0A, .count = 1, .para_list[0] = 0x9C,
@@ -564,19 +565,19 @@ static struct mtk_panel_params ext_params_90hz = {
 		.dsc_line_buf_depth = 9,
 		.bp_enable = 1,
 		.bit_per_pixel = 128,
-		.pic_height = 2400,
+		.pic_height = 2460,
 		.pic_width = 1080,
-		.slice_height = 8,
+		.slice_height = 20,
 		.slice_width = 540,
 		.chunk_size = 540,
 		.xmit_delay = 170,
 		.dec_delay = 526,
 		.scale_value = 32,
-		.increment_interval = 43,
+		.increment_interval = 113,
 		.decrement_interval = 7,
 		.line_bpg_offset = 12,
-		.nfl_bpg_offset = 3511,
-		.slice_bpg_offset = 3255,
+		.nfl_bpg_offset = 1294,
+		.slice_bpg_offset = 1302,
 		.initial_offset = 6144,
 		.final_offset = 7072,
 		.flatness_minqp = 3,
@@ -588,22 +589,22 @@ static struct mtk_panel_params ext_params_90hz = {
 		.rc_tgt_offset_hi = 3,
 		.rc_tgt_offset_lo = 3,
 		},
-	.data_rate = 1181,
+	.data_rate = 760,
 	.dyn_fps = {
-		.switch_en = 1, .vact_timing_fps = 120,
+		.switch_en = 0, .vact_timing_fps = 90,
 	},
 	.dyn = {
-		.switch_en = 1,
-		.pll_clk = 581,
+		.switch_en = 0,
+		.pll_clk = 380,
 		.vfp_lp_dyn = 2528,
-		.hfp = 161,
-		.vfp = 879,
+		.hfp = 80,
+		.vfp = 54,
 		.max_vfp_for_msync_dyn = 3995, /*Msync 2.0*/
 	},
-	.lfr_enable = 1,
+	.lfr_enable = 0,
 	.lfr_minimum_fps = 60,
 	/*Msync 2.0*/
-	.msync2_enable = 1,
+	.msync2_enable = 0,
 	.max_vfp_for_msync = 3995,//4095, //PP only supprt 0xFFF for vfp max value
 
 
@@ -829,7 +830,6 @@ static int lcm_get_modes(struct drm_panel *panel,
 {
 	struct drm_display_mode *mode;
 	struct drm_display_mode *mode2;
-	struct drm_display_mode *mode3;
 
 	if (need_fake_resolution) {
 		change_drm_disp_mode_params(&default_mode);
@@ -860,19 +860,6 @@ static int lcm_get_modes(struct drm_panel *panel,
 	drm_mode_set_name(mode2);
 	mode2->type = DRM_MODE_TYPE_DRIVER;
 	drm_mode_probed_add(connector, mode2);
-
-	mode3 = drm_mode_duplicate(connector->dev, &performance_mode1);
-	if (!mode3) {
-		dev_info(connector->dev->dev, "failed to add mode %ux%ux@%u\n",
-			performance_mode1.hdisplay,
-			performance_mode1.vdisplay,
-			drm_mode_vrefresh(&performance_mode1));
-		return -ENOMEM;
-	}
-
-	drm_mode_set_name(mode3);
-	mode3->type = DRM_MODE_TYPE_DRIVER;
-	drm_mode_probed_add(connector, mode3);
 
 	connector->display_info.width_mm = 64;
 	connector->display_info.height_mm = 129;
