@@ -154,6 +154,9 @@
 &mmsys_config {
 	interrupt-parent = <&sysirq>;
 	interrupts = <GIC_SPI 240 IRQ_TYPE_LEVEL_LOW>;
+};
+
+&dispsys_config {
 	pinctrl-names = "6382_rst_out1_gpio", "6382_rst_out0_gpio";
 	pinctrl-0 = <&mtkfb_pins_6382_rst_out1_gpio>;
 	pinctrl-1 = <&mtkfb_pins_6382_rst_out0_gpio>;
