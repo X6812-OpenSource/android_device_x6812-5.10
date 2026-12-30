@@ -19,7 +19,7 @@
 #define PHYSICAL_WIDTH              64500
 #define PHYSICAL_HEIGHT             129000
 
-#define DATA_RATE                   760
+#define DATA_RATE                   780
 #define HSA                         80
 #define HBP                         40
 #define VSA                         4

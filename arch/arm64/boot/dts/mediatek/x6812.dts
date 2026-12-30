@@ -157,6 +157,15 @@
 	interrupts = <GIC_SPI 240 IRQ_TYPE_LEVEL_LOW>;
 };
 
+&mtk_leds {
+	compatible = "mediatek,disp-leds";
+};
+
+&disp_pwm {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 203 IRQ_TYPE_LEVEL_LOW>;
+};
+
 &bdg_support {
 	compatible = "mediatek,disp,bdg_enabled";
 };
