@@ -1658,7 +1658,7 @@ static int32_t nvt_ts_probe(struct spi_device *client)
 	if (IS_ERR_OR_NULL(nt36672_pinctrl)) {
 		NVT_ERR("Failed to get pinctrl handler[need confirm]");
 		nt36672_pinctrl = NULL;
-		goto err_gpio_config_failed;
+		goto err_pinctrl_failed;
 	}
 
 	/* default spi mode */
@@ -1908,11 +1908,13 @@ err_input_dev_alloc_failed:
 err_chipvertrim_failed:
 	mutex_destroy(&ts->xbuf_lock);
 	mutex_destroy(&ts->lock);
+err_pinctrl_failed:
+	if (!IS_ERR_OR_NULL(nt36672_pinctrl)) {
+		devm_pinctrl_put(nt36672_pinctrl);
+		nt36672_pinctrl = NULL;
+	}
 	nvt_gpio_deconfig(ts);
 err_gpio_config_failed:
-err_pinctrl_failed:
-	pinctrl_put(nt36672_pinctrl);
-	nt36672_pinctrl = NULL;
 err_spi_setup:
 err_ckeck_full_duplex:
 	spi_set_drvdata(client, NULL);
