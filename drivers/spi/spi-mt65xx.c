@@ -822,7 +822,7 @@ static irqreturn_t mtk_spi_interrupt(int irq, void *dev_id)
 		mdata->state = MTK_SPI_IDLE;
 
 	if (!trans)
-		return IRQ_HANDLED;
+		return IRQ_NONE;
 
 	if (!master->can_dma(master, NULL, trans)) {
 		if (trans->rx_buf) {
@@ -1010,14 +1010,6 @@ static int mtk_spi_probe(struct platform_device *pdev)
 	if (!pdev->dev.dma_mask)
 		pdev->dev.dma_mask = &pdev->dev.coherent_dma_mask;
 
-	ret = devm_request_irq(&pdev->dev, irq, mtk_spi_interrupt,
-			       IRQF_TRIGGER_NONE | IRQF_NO_SUSPEND,
-				   dev_name(&pdev->dev), master);
-	if (ret) {
-		dev_err(&pdev->dev, "failed to register irq (%d)\n", ret);
-		goto err_put_master;
-	}
-
 	mdata->parent_clk = devm_clk_get(&pdev->dev, "parent-clk");
 	if (IS_ERR(mdata->parent_clk)) {
 		ret = PTR_ERR(mdata->parent_clk);
@@ -1042,6 +1034,24 @@ static int mtk_spi_probe(struct platform_device *pdev)
 	ret = clk_set_parent(mdata->sel_clk, mdata->parent_clk);
 	if (ret < 0) {
 		dev_err(&pdev->dev, "failed to clk_set_parent (%d)\n", ret);
+		goto err_put_master;
+	}
+
+	/* Clear any pending bootloader SPI interrupt before requesting IRQ */
+	if (clk_prepare_enable(mdata->spi_clk) == 0) {
+		u32 cmd = readl(mdata->base + SPI_CMD_REG);
+
+		cmd &= ~(SPI_CMD_FINISH_IE | SPI_CMD_PAUSE_IE);
+		writel(cmd, mdata->base + SPI_CMD_REG);
+		readl(mdata->base + SPI_STATUS0_REG);
+		clk_disable_unprepare(mdata->spi_clk);
+	}
+
+	ret = devm_request_irq(&pdev->dev, irq, mtk_spi_interrupt,
+			       IRQF_TRIGGER_NONE | IRQF_NO_SUSPEND,
+				   dev_name(&pdev->dev), master);
+	if (ret) {
+		dev_err(&pdev->dev, "failed to register irq (%d)\n", ret);
 		goto err_put_master;
 	}
 
