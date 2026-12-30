@@ -811,7 +811,7 @@ static struct mtk_panel_params ext_params = {
 	/* dsi_hbp is hbp_wc, cal hbp according to hbp_wc, ref:4997538 */
 	.dyn = {
 		.switch_en = 1,
-		.data_rate = 750,
+		.data_rate = DATA_RATE,
 		.hbp = 14,
 		.vfp_lp_dyn = 2526,
 	},
@@ -875,7 +875,7 @@ static struct mtk_panel_params ext_params_mode_1 = {
 	},
 	.dyn = {
 		.switch_en = 1,
-		.data_rate = 750,
+		.data_rate = DATA_RATE,
 		.hbp = 14,
 		.vfp_lp_dyn = 2526,
 	},

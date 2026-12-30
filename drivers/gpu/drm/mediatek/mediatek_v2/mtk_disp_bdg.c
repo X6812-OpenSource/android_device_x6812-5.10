@@ -53,7 +53,7 @@ unsigned int bg_tx_data_phy_cycle = 0, tx_data_rate = 0, ap_tx_data_rate = 0;
 unsigned int hsa_byte = 0, hbp_byte = 0, hfp_byte = 0, bllp_byte = 0, bg_tx_line_cycle = 0;
 unsigned int dsc_en;
 unsigned int mt6382_init;
-unsigned int need_6382_init;
+unsigned int need_6382_init = 1;
 unsigned int bdg_tx_mode;
 static int bdg_eint_irq;
 static bool irq_already_requested;
@@ -5478,6 +5478,7 @@ int bdg_common_init(enum DISP_BDG_ENUM module,
 		startup_seq_dphy_specific(ap_tx_data_rate);
 
 	output_debug_signal();
+	need_6382_init = 0;
 
 	DDPMSG("%s-\n", __func__);
 
