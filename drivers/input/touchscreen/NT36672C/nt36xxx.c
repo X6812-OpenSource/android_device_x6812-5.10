@@ -1577,31 +1577,34 @@ static int32_t nvt_ts_probe(struct spi_device *client)
 				of_get_property(lcm_name,
 				"atag,videolfb",
 				(int *)&size);
-			if (!videolfb_tag)
-				NVT_ERR("Invalid lcm name\n");
-				NVT_LOG("read lcm name : %s\n", videolfb_tag->lcmname);
-			if (strcmp("nt36672c_fhdp_dsi_vdo_90hz_jdi_rt4801_lcm_drv",
-				videolfb_tag->lcmname) == 0 ||
-				strcmp("nt36672c_fhdp_dsi_vdo_cphy_90hz_jdi_rt4801_lcm_drv",
-				videolfb_tag->lcmname) == 0 ||
-				strcmp("nt36672c_fhdp_dsi_vdo_cphy_90hz_jdi_rt4801_hfp_lcm_drv",
-				videolfb_tag->lcmname) == 0)
-				strncpy(novatek_firmware, firmware_name_jdi,
-					sizeof(firmware_name_jdi));
-			else if (strcmp("nt36672c_fhdp_dsi_vdo_cphy_90hz_tianma_rt4801_lcm_drv",
-				videolfb_tag->lcmname) == 0 ||
-				strcmp("nt36672c_fhdp_dsi_vdo_cphy_90hz_tianma_rt4801_hfp_lcm_drv",
-				videolfb_tag->lcmname) == 0)
-				strncpy(novatek_firmware, firmware_name_tm,
-					sizeof(firmware_name_tm));
-			else if (strcmp("nt36672e_fhdp_dsi_vdo_120hz_tianma_hfp_lcm_drv",
-				videolfb_tag->lcmname) == 0 ||
-				strcmp("nt36672e_fhdp_dphy_vdo_tianma_120hz_hfp",
-				videolfb_tag->lcmname) == 0)
-				strncpy(novatek_firmware, firmware_name_144hz,
-					sizeof(firmware_name_144hz));
-			else
+			if (!videolfb_tag) {
+				NVT_ERR("Invalid lcm name, fallback to %s\n", firmware_name);
 				strncpy(novatek_firmware, firmware_name, sizeof(firmware_name));
+			} else {
+				NVT_LOG("read lcm name : %s\n", videolfb_tag->lcmname);
+				if (strcmp("nt36672c_fhdp_dsi_vdo_90hz_jdi_rt4801_lcm_drv",
+					videolfb_tag->lcmname) == 0 ||
+					strcmp("nt36672c_fhdp_dsi_vdo_cphy_90hz_jdi_rt4801_lcm_drv",
+					videolfb_tag->lcmname) == 0 ||
+					strcmp("nt36672c_fhdp_dsi_vdo_cphy_90hz_jdi_rt4801_hfp_lcm_drv",
+					videolfb_tag->lcmname) == 0)
+					strncpy(novatek_firmware, firmware_name_jdi,
+						sizeof(firmware_name_jdi));
+				else if (strcmp("nt36672c_fhdp_dsi_vdo_cphy_90hz_tianma_rt4801_lcm_drv",
+					videolfb_tag->lcmname) == 0 ||
+					strcmp("nt36672c_fhdp_dsi_vdo_cphy_90hz_tianma_rt4801_hfp_lcm_drv",
+					videolfb_tag->lcmname) == 0)
+					strncpy(novatek_firmware, firmware_name_tm,
+						sizeof(firmware_name_tm));
+				else if (strcmp("nt36672e_fhdp_dsi_vdo_120hz_tianma_hfp_lcm_drv",
+					videolfb_tag->lcmname) == 0 ||
+					strcmp("nt36672e_fhdp_dphy_vdo_tianma_120hz_hfp",
+					videolfb_tag->lcmname) == 0)
+					strncpy(novatek_firmware, firmware_name_144hz,
+						sizeof(firmware_name_144hz));
+				else
+					strncpy(novatek_firmware, firmware_name, sizeof(firmware_name));
+			}
 			NVT_LOG("nt36672c touch fw name : %s", BOOT_UPDATE_FIRMWARE_NAME);
 		} else {
 			NVT_ERR("Can't find node: chose in dts");
