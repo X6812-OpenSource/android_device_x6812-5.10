@@ -195,6 +195,13 @@
 			drive-strength = <3>;
 		};
 	};
+
+	spi2_pins_default: spi2_mode_default {
+		pins_cmd_dat {
+			pinmux = <0x1902 0x1a02 0x1b02 0x1c02>;
+			drive-strength = <3>;
+		};
+	};
 };
 
 &spi4 {
@@ -217,6 +224,26 @@
 		high-speed-tick-delay = /bits/ 8 <1>;
 		high-speed-early-trans = /bits/ 8 <1>;
 		slave-drive-strength = /bits/ 8 <3>;
+	};
+};
+
+&spi2 {
+	status = "okay";
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 145 IRQ_TYPE_LEVEL_LOW>;
+	#address-cells = <1>;
+	#size-cells = <0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&spi2_pins_default>;
+
+	touch@0 {
+		compatible = "novatek,NVT-ts-spi";
+		reg = <0>;
+		spi-max-frequency = <8000000>;
+		status = "okay";
+		novatek,irq-gpio = <&pio 1 0>;
+		novatek,swrst-n8-addr = <0x3f0fe>;
+		novatek,spi-rd-fast-addr = <0x3f310>;
 	};
 };
 
