@@ -249,6 +249,10 @@ static int spislv_sync(u32 addr, void *val, u32 len, bool is_read)
 	u32 len_local = len;
 	u32 try = 0;
 
+	if (!slv_data.spi) {
+		pr_err("spislv: spi device not probed!\n");
+		return -ENODEV;
+	}
 	mutex_lock(&slv_data.spislv_mutex);
 	if (len_local < MAX_SPI_XFER_SIZE_ONCE)
 		goto transfer_drect;
@@ -284,6 +288,11 @@ int spislv_init(void)
 {
 	struct spi_message msg;
 	int ret = 0;
+
+	if (!slv_data.spi) {
+		pr_err("spislv: spi device not probed!\n");
+		return -ENODEV;
+	}
 
 	spislv_chip_info.tick_delay = slv_data.low_speed_tick_delay;
 	slv_data.tx_speed_hz = SPI_TX_LOW_SPEED_HZ;
