@@ -248,3 +248,15 @@
 	};
 };
 
+&i2c2 {
+	ch_offset_i2c = <0x100>;
+};
+
+&i2c3 {
+	ch_offset_i2c = <0x100>;
+};
+
+&i2c4 {
+	ch_offset_i2c = <0x100>;
+};
+
