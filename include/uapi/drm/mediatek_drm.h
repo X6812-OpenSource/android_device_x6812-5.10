@@ -583,6 +583,7 @@ struct drm_mtk_layer_config {
 	__u32 src_width, src_height;
 	__u32 layer_caps;
 	__u32 clip; /* drv internal use */
+	__u64 buffer_id; /* ABI match for 0x48-byte userspace struct */
 	__u8 compress;
 	__u8 secure;
 };
