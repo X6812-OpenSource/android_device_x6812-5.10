@@ -248,15 +248,42 @@
 	};
 };
 
+&i2c0 {
+	status = "disabled";
+};
+
+&i2c1 {
+	status = "disabled";
+};
+
 &i2c2 {
+	status = "disabled";
 	ch_offset_i2c = <0x100>;
 };
 
 &i2c3 {
+	status = "disabled";
 	ch_offset_i2c = <0x100>;
 };
 
 &i2c4 {
+	status = "disabled";
 	ch_offset_i2c = <0x100>;
+};
+
+&i2c5 {
+	/delete-property/ mediatek,control_irq_sel;
+};
+
+&i2c6 {
+	/delete-property/ mediatek,control_irq_sel;
+};
+
+&i2c7 {
+	/delete-property/ mediatek,control_irq_sel;
+};
+
+&i2c8 {
+	status = "disabled";
 };
 
