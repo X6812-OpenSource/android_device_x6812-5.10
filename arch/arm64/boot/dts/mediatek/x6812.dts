@@ -272,14 +272,26 @@
 };
 
 &i2c5 {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 147 IRQ_TYPE_LEVEL_LOW>;
+	clock-div = <5>;
+	aed = <0x1a>;
 	/delete-property/ mediatek,control_irq_sel;
 };
 
 &i2c6 {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 148 IRQ_TYPE_LEVEL_LOW>;
+	clock-div = <5>;
+	aed = <0x1a>;
 	/delete-property/ mediatek,control_irq_sel;
 };
 
 &i2c7 {
+	interrupt-parent = <&sysirq>;
+	interrupts = <GIC_SPI 110 IRQ_TYPE_LEVEL_LOW>;
+	clock-div = <5>;
+	aed = <0x1a>;
 	/delete-property/ mediatek,control_irq_sel;
 };
 
